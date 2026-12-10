@@ -1,0 +1,46 @@
+version: 2
+
+sources:
+  - name: austin
+    schema: raw
+    description: >
+      City of Austin purchase-order lines under NIGP classes 280 and 285, loaded by
+      `python -m catalog_ingest.austin`. Every value arrives as text.
+    config:
+      loaded_at_field: "cast(data_build_date as timestamp)"
+      freshness:
+        warn_after: {count: 45, period: day}
+    tables:
+      - name: po_lines
+        identifier: austin_po_lines
+        description: One row per purchase-order line, as the API returns it.
+        columns:
+          - name: commodity
+            description: NIGP commodity code; the first three digits are the class (280 or 285).
+            data_tests: [not_null]
+          - name: extended_description
+            description: Free text typed by the buyer. Zero-value lines often carry the real quantity here.
+          - name: quantity
+            description: Ordered quantity. 0 on lines whose quantity was only written in the text.
+          - name: unit_of_measure
+            description: Unit code (EA, FT, MFT, C, M and others). Empty on the zero-value lines.
+          - name: unit_price
+          - name: itm_tot_am
+            description: Line total in US dollars. Filled on every line.
+            data_tests: [not_null]
+          - name: purchase_order
+            data_tests: [not_null]
+          - name: award_date
+            data_tests: [not_null]
+          - name: vendor_code
+            description: The city's vendor ID. One code can carry more than one legal name.
+            data_tests: [not_null]
+          - name: lgl_nm
+            description: Vendor legal name as typed on the line.
+          - name: _file_sha256
+            description: Hash of the loaded file; the same file always loads the same rows.
+          - name: _loaded_at
+
+      - name: control_totals
+        identifier: austin_control_totals
+        description: Line count and dollar total per vendor code and award year, computed by the API.

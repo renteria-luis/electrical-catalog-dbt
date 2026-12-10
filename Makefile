@@ -1,4 +1,4 @@
-.PHONY: setup lint test build check clean
+.PHONY: setup lint test build check clean ingest ingest-fixture profile
 
 export DBT_PROFILES_DIR := .
 
@@ -21,3 +21,12 @@ check: lint test build
 
 clean:
 	uv run dbt clean
+
+ingest:
+	uv run python -m catalog_ingest.austin
+
+ingest-fixture:
+	uv run python -m catalog_ingest.austin --from-file data/fixtures/austin_po_lines_sample.json
+
+profile:
+	for f in analyses/*.sql; do uv run dbt show --quiet --select $$(basename $$f .sql) --limit 30; done

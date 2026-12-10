@@ -1,0 +1,23 @@
+unit_code,unit_name,base_unit,multiplier
+EA,Each,each,1
+UNIT,Unit,each,1
+DZ,Dozen,each,12
+C,Hundred,each,100
+M,Thousand,,
+FT,Foot,foot,1
+MFT,Thousand Foot,foot,1000
+PK,Pack,pack,1
+PKG,Package,package,1
+BOX,Box,box,1
+CASE,Case,case,1
+KIT,Kit,kit,1
+LOT,Lot,lot,1
+SPL,Spool,spool,1
+RL,Roll,roll,1
+REEL,Reel,reel,1
+TUB,Tub,tub,1
+LB,Pound,pound,1
+GAL,Gallon,gallon,1
+QT,Quart,quart,1
+HOUR,Hour,hour,1
+DOL,Dollar,dollar,1

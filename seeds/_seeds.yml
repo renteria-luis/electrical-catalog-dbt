@@ -1,0 +1,14 @@
+version: 2
+
+seeds:
+  - name: uom_map
+    description: >
+      Maps each unit code to a base unit and the number of base units it holds, so prices can be
+      compared per foot or per each. Units of unknown size (pack, box, spool) keep their own base
+      unit. `M` is left open: the label says thousand, but the lines are priced per foot.
+    config:
+      column_types:
+        multiplier: integer
+    columns:
+      - name: unit_code
+        data_tests: [unique, not_null]

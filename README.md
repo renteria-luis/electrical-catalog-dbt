@@ -14,9 +14,17 @@ This project works on two real public sources: electrical supply purchase record
 - Check that the totals still add up after cleaning
 - Show spending and price changes by product and distributor in a small dashboard
 
+## What the data looks like
+
+The Austin data is loaded and profiled: 19,479 lines from 2009 to 2026. A few things stood out ([full findings](docs/findings.md)):
+
+- More than half the lines are transformers, described by kVA and voltage and almost never by part number.
+- 17% of the lines have no quantity or unit price. Sometimes the quantity is typed into the free text instead.
+- One vendor code switches from POWER SUPPLY INC to WESCO in 2017, and WESCO has a second code as well.
+
 ## Status
 
-Started in December 2026. The setup and automated checks are in place, but no data is loaded yet, so there are no results to show.
+Started in December 2026. The data is loaded and profiled; the cleaning models come next, so there are no results yet.
 
 Built with SQL and dbt on DuckDB, Python (Pydantic, pytest) and GitHub Actions. [How it works](docs/how-it-works.md) has the technical detail, and [Data sources](docs/sources.md) covers where the data comes from and its terms.
 

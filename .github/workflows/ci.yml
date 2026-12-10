@@ -21,7 +21,7 @@ jobs:
           uv run ruff format --check .
       - name: Python tests
         run: uv run pytest
+      - name: Load the sample data
+        run: uv run python -m catalog_ingest.austin --from-file data/fixtures/austin_po_lines_sample.json
       - name: dbt build
-        run: |
-          mkdir -p data
-          uv run dbt build
+        run: uv run dbt build
