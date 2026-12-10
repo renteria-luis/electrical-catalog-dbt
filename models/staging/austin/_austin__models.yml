@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: stg_austin__po_lines
+    description: >
+      Austin purchase-order lines with clear names and real types. One row per raw row:
+      nothing is filtered, merged or fixed here.
+    columns:
+      - name: commodity_code
+        description: NIGP commodity code.
+        data_tests: [not_null]
+      - name: nigp_class
+        description: First three digits of the commodity code.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['280', '285']
+      - name: commodity_description
+      - name: item_description
+        description: Free text typed by the buyer. NULL when empty or only "." or "-".
+      - name: quantity
+        description: 0 on lines whose quantity was only written in the text.
+      - name: unit_code
+        description: Unit code in upper case. NULL on the zero-value lines.
+      - name: unit_name
+      - name: unit_price
+      - name: line_total
+        description: Line total in US dollars.
+        data_tests: [not_null]
+      - name: master_agreement
+      - name: contract_name
+      - name: purchase_order
+        data_tests: [not_null]
+      - name: award_date
+        data_tests: [not_null]
+      - name: vendor_code
+        description: The city's vendor ID. One code can carry more than one name.
+        data_tests: [not_null]
+      - name: vendor_name
+        description: Legal name as typed on the line, spelling not fixed.
+        data_tests: [not_null]
+      - name: data_build_date
+      - name: _file_sha256
+      - name: _loaded_at
