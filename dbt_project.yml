@@ -1,0 +1,22 @@
+name: electrical_catalog
+version: "0.1.0"
+profile: electrical_catalog
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["data_tests"]
+analysis-paths: ["analyses"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  electrical_catalog:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

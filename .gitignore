@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# dbt
+target/
+dbt_packages/
+logs/
+.user.yml
+
+# Raw downloads and the local warehouse stay out of git; small real fixtures are committed
+data/*
+!data/README.md
+!data/fixtures/
+*.duckdb
+*.duckdb.wal
+
+.env
+.env.*
