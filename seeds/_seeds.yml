@@ -5,10 +5,35 @@ seeds:
     description: >
       Maps each unit code to a base unit and the number of base units it holds, so prices can be
       compared per foot or per each. Units of unknown size (pack, box, spool) keep their own base
-      unit. `M` is left open: the label says thousand, but the lines are priced per foot.
+      unit. `M` is read as one foot: the city labels it thousand, but every M line is priced
+      per foot (see docs/decisions.md).
     config:
       column_types:
         multiplier: integer
     columns:
       - name: unit_code
         data_tests: [unique, not_null]
+
+  - name: vendor_merge
+    description: >
+      Vendor codes that belong to the same company as another code, checked by hand. Only codes
+      listed here are merged; every other code is its own vendor.
+    columns:
+      - name: vendor_code
+        data_tests: [unique, not_null]
+      - name: vendor_group_code
+        description: The code this one is merged into.
+        data_tests: [not_null]
+
+  - name: vendor_type
+    description: >
+      Distributor, manufacturer or contractor, set by hand for the larger vendors from the
+      company name or its own website. Vendors not listed are unclassified.
+    columns:
+      - name: vendor_group_code
+        data_tests: [unique, not_null]
+      - name: vendor_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['distributor', 'manufacturer', 'contractor']

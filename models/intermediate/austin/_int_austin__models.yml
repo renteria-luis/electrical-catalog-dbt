@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_austin__po_lines_parsed
+    description: >
+      Staging lines plus a quantity and unit price for every line where one can be found:
+      from the fields, or read from the text on blanket lines that arrive with quantity 0.
+    columns:
+      - name: quantity_source
+        description: >
+          field = quantity and price were filled in; text_qty = a QTY number in the text;
+          text_price = an "@ $" price in the text that divides the total into a whole number;
+          none = not found.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['field', 'text_qty', 'text_price', 'none']
+      - name: line_quantity
+        description: Quantity from the field or the text. NULL when none was found.
+      - name: line_unit_price
+        description: Unit price from the field or the text. NULL when none was found.

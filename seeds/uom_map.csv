@@ -3,7 +3,7 @@ EA,Each,each,1
 UNIT,Unit,each,1
 DZ,Dozen,each,12
 C,Hundred,each,100
-M,Thousand,,
+M,Thousand,foot,1
 FT,Foot,foot,1
 MFT,Thousand Foot,foot,1000
 PK,Pack,pack,1

@@ -20,6 +20,22 @@ Choices made while building this, with the reason for each. New ones go at the b
 
 **Vendor names are kept as typed** (2026-12-10). "Priester-Mell" with and without a period both stay in staging. Names get merged later from a reviewed list, so every merge is visible and can be undone.
 
-## Still open
+## Blanket lines
 
-**The unit `M`.** The city labels it "Thousand", but its 11 lines are wire bought in 500s at about $0.15, which is a price per foot.
+**Quantity and price are read back from the text** (2026-12-10). 3,306 lines arrive with quantity 0 and price 0, often with the real numbers typed in the description ("QTY (2) - ...", "6 EA ... @ $310.53"). The model takes the first `QTY` number, or the first `@ $` price when the line total divides by it into a whole number. That covers 913 of the 3,306 lines. A description listing several items stays unread, because one quantity can't describe it. Every one of these lines still counts toward spend, since the total is always filled; only price comparisons need the quantity.
+
+## Vendors
+
+**A vendor is its city vendor code** (2026-12-10). The city's own totals are per code, and a code keeps its history when the company name on it changes. Code VC0000100372 reads POWER SUPPLY INC until 2017 and WESCO DISTRIBUTION after, so its whole history shows under the latest name. Every line keeps the name as typed. This one is a question for the people who own the data: did the account pass to WESCO, or did the city reuse the code?
+
+**Two codes merge only when they carry the same legal name** (2026-12-10). Four pairs qualify: WESCO, Elliott Electric Supply, Consolidated Electrical Distributors and Austin Armature Works. They're listed in `seeds/vendor_merge.csv`, where any merge can be undone. Nunn Electric Supply also appears on two codes, but one of them carries the Border States name from 2010 on, so that pair stays apart. So do Border States Electric Supply of Texas and Border States Industries, whose legal names differ.
+
+**Vendor type is set by hand for the larger vendors** (2026-12-10). Each vendor is marked distributor, manufacturer or contractor from its name or its own website, when that's clear. Those 28 vendors cover about 80% of spend. Priester-Mell & Nicholson (13% of spend) stays unclassified until someone confirms what it is.
+
+## Units
+
+**`M` is read as a price per foot** (2026-12-10). The city labels `M` "Thousand", but its 11 lines are wire bought 20 to 2,500 at a time for $0.07 to $1.14 each, which only makes sense per foot. Lines that really are per thousand feet (`MFT`) cost $39 to $2,200. No `M` or `MFT` line costs between $1.14 and $39, so $5 sits well clear of both. A test warns if a future `M` line costs more than $5; a price that high would mean the city used `M` for thousand after all, and the rule needs another look.
+
+## Dashboard
+
+**A plain static page instead of a BI tool** (2026-12-10). The plan was an Evidence site, but Evidence now runs as a hosted service with a login. The dashboard is one HTML page built by a short Python script from the dbt tables, with charts drawn by Vega-Lite. GitHub Pages hosts it free, and it's rebuilt from the city's API on every push and every Monday.
