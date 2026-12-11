@@ -22,7 +22,7 @@ Choices made while building this, with the reason for each. New ones go at the b
 
 ## Blanket lines
 
-**Quantity and price are read back from the text** (2026-12-10). 3,306 lines arrive with quantity 0 and price 0, often with the real numbers typed in the description ("QTY (2) - ...", "6 EA ... @ $310.53"). The model takes the first `QTY` number, or the first `@ $` price when the line total divides by it into a whole number. That covers 913 of the 3,306 lines. A description listing several items stays unread, because one quantity can't describe it. Every one of these lines still counts toward spend, since the total is always filled; only price comparisons need the quantity.
+**Quantity and price are read back from the text** (2026-12-10). 3,306 lines arrive with quantity 0 and price 0, often with the real numbers typed in the description ("QTY (2) - ...", "6 EA ... @ $310.53"). The model reads a line only when its text has exactly one `QTY` number, or exactly one `@ $` price that divides the line total into a whole number. That covers 893 of the 3,306 lines. A description listing several items stays unread, because one quantity can't describe it; a first version took the first number on 20 such lines, which cannot be right for a line with several items. Every one of these lines still counts toward spend, since the total is always filled; only price comparisons need the quantity.
 
 ## Vendors
 

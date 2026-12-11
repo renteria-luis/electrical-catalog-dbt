@@ -47,7 +47,7 @@ There are 23 unit codes. Most lines are `EA` (15,665), but wire also comes per f
 
 ## After the first cleaning models
 
-- 913 of the 3,306 zero-quantity lines get a quantity and unit price back from their text. The other 2,393 still count toward spend.
+- 893 of the 3,306 zero-quantity lines get a quantity and unit price back from their text. The other 2,413 still count toward spend.
 - 296 lines share a purchase with another line that differs only in its description. They're flagged and kept. The 3 exact copies are held back.
 - 20 lines sold by the each have a fractional quantity, such as 1.3613 transformers. The total is right; the quantity looks back-calculated from a partial payment. Price comparisons will need to skip or explain them.
 - Spend plus the held-back lines matches the city's own totals for all 1,254 vendor and year pairs, to the cent.
