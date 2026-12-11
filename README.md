@@ -24,9 +24,13 @@ The Austin data is loaded and profiled: 19,479 lines from 2009 to 2026. A few th
 
 ## Status
 
-Started in December 2026. The Austin data is cleaned and checked: 19,476 lines go into the spend table, 3 exact duplicates are held back with a reason, and the result matches the city's own totals to the cent for every vendor and year. Product matching and the Graybar price list come next.
+Started in December 2026.
 
-**[See the dashboard](https://renteria-luis.github.io/electrical-catalog-dbt/)**: spend by year and by vendor, plus the data checks. It's rebuilt from the city's data every week.
+- The Austin data is cleaned and checked: 19,476 lines go into the spend table, 3 exact duplicates are held back with a reason, and the result matches the city's own totals to the cent for every vendor and year.
+- The Graybar price list is read in full: 17,293 of its 17,302 lines go into a shared catalog price table, and 9 are held back, each with the check it failed.
+- Matching products across the two sources comes next.
+
+**[See the dashboard](https://renteria-luis.github.io/electrical-catalog-dbt/)**: spend by year and by vendor, plus the data checks for both sources. It's rebuilt from the live data every week.
 
 Built with SQL and dbt on DuckDB, Python (Pydantic, pytest) and GitHub Actions. [How it works](docs/how-it-works.md) has the technical detail, [Data sources](docs/sources.md) covers where the data comes from and its terms, and [Decisions](docs/decisions.md) lists the choices made along the way and why.
 

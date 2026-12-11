@@ -26,10 +26,24 @@ def test_render_fills_every_number():
         select * from (values ('field'), ('text_qty'), ('none')) as t(quantity_source)
     """)
 
+    con.sql("create schema raw")
+    con.sql("""
+        create table raw.graybar_parse_log as
+        select * from (values (1, 3, 2, 1), (2, 2, 2, 0)) as t(page, lines_read, rows_kept,
+            rows_rejected)
+    """)
+    con.sql("create table raw.graybar_price_list_rejects as select 'missing_price_uom' as reason")
+    con.sql("""
+        create table fct_catalog_price as
+        select * from (values ('LEVITON'), ('LEVITON'), ('PANDUIT'), ('3M')) as t(manufacturer)
+    """)
+
     page = render(con)
 
     assert "ACME SUPPLY" in page
     assert "exact_duplicate" in page
     assert "$150.00" in page  # city total and our total both show
     assert "2 lines came in with quantity 0" in page
+    assert "missing_price_uom" in page
+    assert '<td>Lines printed</td><td class="num">5</td>' in page
     assert "{" not in page.split("<body>")[1].split("<script>")[0]  # no unfilled placeholder

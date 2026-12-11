@@ -51,3 +51,15 @@ There are 23 unit codes. Most lines are `EA` (15,665), but wire also comes per f
 - 296 lines share a purchase with another line that differs only in its description. They're flagged and kept. The 3 exact copies are held back.
 - 20 lines sold by the each have a fractional quantity, such as 1.3613 transformers. The total is right; the quantity looks back-calculated from a partial payment. Price comparisons will need to skip or explain them.
 - Spend plus the held-back lines matches the city's own totals for all 1,254 vendor and year pairs, to the cent.
+
+## The Graybar price list
+
+Parsed with `python -m catalog_ingest.graybar`; the numbers come from `analyses/profile_graybar.sql`.
+
+- 577 pages and 17,302 printed lines, one item per line. 17,293 pass every check. 9 are held back: 8 GE LED lamps with no pricing quantity, and 1 receptacle priced above its list price.
+- Every line has a 9% category discount. The contract price follows from the list price and the two discounts applied one after the other. The "combined discount" column is just the two added together, so it doesn't give the price: used as a single discount, it matches only 457 lines to the cent.
+- 80 kept lines have a negative deeper discount, so their price is above list minus 9%.
+- Prices cover 1 unit on 10,886 lines, 100 units on 6,198 and 1,000 units on 209, mostly wire priced per 1,000 feet.
+- 54 manufacturer names, 50 brands once the seed merges and cleans them. Leviton has the most lines (3,296).
+- No manufacturer and part number appears twice, so a part number points to one price.
+- Two columns run into their neighbours: manufacturer names are cut off at the part-number column, and on 4 lines the end of a part number spills into the category.

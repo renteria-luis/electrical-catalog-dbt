@@ -57,3 +57,25 @@ Choices made while building this, with the reason for each. New ones go at the b
 ## Dashboard
 
 **A plain static page instead of a BI tool** (2026-12-10). The plan was an Evidence site, but Evidence now runs as a hosted service with a login. The dashboard is one HTML page built by a short Python script from the dbt tables, with charts drawn by Vega-Lite. GitHub Pages hosts it free, and it's rebuilt from the city's API on every push and every Monday.
+
+## Graybar price list
+
+**No part of the PDF is committed** (2026-12-11). The New York State Office of General Services site gives no terms for reusing its documents, and the price list is Graybar's own. The parser downloads it on each run. CI tests the parser on made-up lines laid out like the PDF, and the workflow that builds the dashboard parses all 577 pages and runs every Graybar test.
+
+**Each character goes to a column by where it sits on the page** (2026-12-11). The PDF is a spreadsheet printed to PDF, so long text runs up against the next column. Read as plain text, a manufacturer name and its part number come out as one word ("SPECIFIED TECHNOLOGIESSSP4S"), and on 4 lines the end of a part number lands in the category ("PCElectrical"). The parser puts each character in the column its centre falls in, using column edges measured on all 577 pages. A page whose header words aren't where they should be is rejected whole, with reason `unknown_layout`.
+
+**Every printed line ends up kept or rejected** (2026-12-11). Pydantic checks each line: every field filled, an 8-digit stock number, prices for 1, 100 or 1,000 units, dollar and percent formats, the combined discount equal to the sum of the two discounts, the contract price not above list, and the contract price equal to list × (1 - category discount) × (1 - deeper discount). A line that fails goes to a rejects table with its first failed check as the reason, plus the full list of checks it failed. A page log counts lines read, kept and rejected, and a dbt test checks that they add up and that no page is missing.
+
+**The price check allows 1 cent plus 0.01% of the list price** (2026-12-11). The discounts are printed with two decimals, so each one can be off by half a hundredth of a percent. On a $2,754.95 list price that moves the result by up to about 28 cents. With a flat 1-cent margin, 5,197 good lines would fail. With the wider margin, every kept line passes.
+
+**A price above list is held back** (2026-12-11). One Leviton receptacle lists at $46.88 with a contract price of $360.71, a "deeper discount" of -745.54%. The arithmetic works, so one of the two printed prices must be wrong, and the file doesn't say which. 80 other lines have a smaller negative deeper discount: the price is above list minus the 9% category discount, but still below list. Those are kept, and a dbt test lists them as a warning.
+
+**Lines with no pricing quantity are held back** (2026-12-11). 8 GE LED lamp lines on pages 533 to 535 have an empty UOM column. The price could be for one lamp or for 100, so there's no price per lamp.
+
+**Part numbers keep their punctuation** (2026-12-11). Stripping it would make 4 pairs of different products from the same manufacturer look the same, such as Bussmann FNM-1/2 and FNM-12. Part numbers are only upper-cased.
+
+**Manufacturer names go through a reviewed seed** (2026-12-11). The list prints 54 manufacturer names. `seeds/manufacturer_names.csv` maps each one to a brand: legal endings dropped, names the PDF cut short written out (EATON'S CROUSE HINDS D becomes EATON CROUSE-HINDS), and PANDUIT and PANDUIT CORP merged. Hubbell's two divisions both map to HUBBELL. Brands owned by a bigger company stay apart from it (Square D from Schneider Electric, Crouse-Hinds from Eaton's other divisions), because a part number belongs to the brand. WIRE and CONDUIT sit where the manufacturer goes on 75 lines of generic wire and conduit, so they map to no manufacturer. A name that isn't in the seed fails the build until someone adds it.
+
+**The one cut-off category is fixed in staging** (2026-12-11). "Maintenance/Cleaning" prints as "Maintenance/Cleani" on 316 lines. Staging writes it out in full, and a test fails on any category outside the six known ones.
+
+**One catalog table for every distributor** (2026-12-11). `fct_catalog_price` is the shape any distributor's list lands in: distributor, its item number, manufacturer, part number, description, category, the printed prices with the number of units they cover, and the price for one unit. Wire priced per 1,000 feet gets a price per foot. Each row carries the list's effective date, because these are 2019 prices. A test checks there's one row per manufacturer and part number.

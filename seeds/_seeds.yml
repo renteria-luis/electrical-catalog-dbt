@@ -37,3 +37,16 @@ seeds:
           - accepted_values:
               arguments:
                 values: ['distributor', 'manufacturer', 'contractor']
+
+  - name: manufacturer_names
+    description: >
+      Maps each manufacturer name printed in a price list to one brand name: legal endings
+      dropped, names the PDF cut short written out, and two spellings of one brand merged
+      (PANDUIT and PANDUIT CORP). WIRE and CONDUIT are product types printed in the
+      manufacturer column, so they map to no manufacturer.
+    columns:
+      - name: manufacturer_name
+        description: The name as printed.
+        data_tests: [unique, not_null]
+      - name: manufacturer
+        description: The brand. Empty when the printed name is not a manufacturer.

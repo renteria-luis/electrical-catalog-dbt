@@ -55,3 +55,35 @@ models:
       - name: spend
         description: Sum of line totals in US dollars.
         data_tests: [not_null]
+
+  - name: fct_catalog_price
+    description: >
+      The shared catalog price table. One row per distributor item per price list; prices
+      as printed for price_per_quantity units, and per single unit. Graybar's 2019 New York
+      contract list only, so the prices describe that date.
+    data_tests:
+      - unique:
+          column_name: "coalesce(manufacturer, '') || '|' || manufacturer_part_number"
+    columns:
+      - name: catalog_price_id
+        data_tests: [unique, not_null]
+      - name: distributor
+        data_tests: [not_null]
+      - name: distributor_sku
+        description: The distributor's own item number.
+        data_tests: [not_null]
+      - name: manufacturer
+        description: The brand, from the manufacturer_names seed. Empty for generic wire and conduit.
+      - name: manufacturer_part_number
+        data_tests: [not_null]
+      - name: unit_list_price
+        description: List price for one unit (each, or one foot for wire sold per 1,000 feet).
+        data_tests: [not_null]
+      - name: unit_contract_price
+        description: Contract price for one unit.
+        data_tests: [not_null]
+      - name: discount_off_list
+        description: Share taken off the list price, from the two printed prices.
+      - name: price_list_date
+        description: The date the list took effect; prices hold for that date only.
+        data_tests: [not_null]

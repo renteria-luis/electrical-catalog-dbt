@@ -13,6 +13,7 @@ import duckdb
 
 REPO_URL = "https://github.com/renteria-luis/electrical-catalog-dbt"
 DATA_URL = "https://data.austintexas.gov/d/3ebq-e9iz"
+GRAYBAR_URL = "https://online.ogs.ny.gov/purchase/spg/pdfdocs/3900022918PL_Graybar.pdf"
 
 QUERIES = {
     "totals": """
@@ -58,6 +59,21 @@ QUERIES = {
         select quantity_source, count(*) as lines
         from int_austin__po_lines_parsed
         group by all
+    """,
+    "graybar": """
+        select
+            count(*) as pages,
+            sum(lines_read) as lines_read,
+            (select count(*) from fct_catalog_price) as catalog_rows,
+            (select count(distinct manufacturer) from fct_catalog_price) as manufacturers,
+            sum(rows_rejected) as rows_rejected
+        from raw.graybar_parse_log
+    """,
+    "graybar_rejects": """
+        select reason, count(*) as lines
+        from raw.graybar_price_list_rejects
+        group by all
+        order by lines desc
     """,
 }
 
@@ -125,7 +141,28 @@ Vendor type is set by hand for the larger vendors; the rest are unclassified.</p
 <h3>Blanket lines</h3>
 <p>{blanket_text}</p>
 
-<p class="note">Data: City of Austin, Texas, data.austintexas.gov. Built {built}.</p>
+<h2>Graybar price list</h2>
+<p>Graybar's <a href="{graybar_url}">New York State contract price list</a>, a PDF that took
+effect on 2019-02-05. Each printed line is checked with Pydantic as it is read: every field
+filled, numbers in the right format, and the contract price equal to the list price minus the
+two printed discounts. Lines that fail are held back with a reason. The prices describe that
+date only.</p>
+<table>
+  <tr><td>Pages read</td><td class="num">{graybar_pages}</td></tr>
+  <tr><td>Lines printed</td><td class="num">{graybar_lines}</td></tr>
+  <tr><td>Rows in the catalog price table</td><td class="num">{graybar_rows}</td></tr>
+  <tr><td>Manufacturers</td><td class="num">{graybar_manufacturers}</td></tr>
+  <tr><td>Lines held back</td><td class="num">{graybar_rejected}</td></tr>
+</table>
+
+<h3>Price-list lines held back, by reason</h3>
+<table>
+  <tr><th>Reason</th><th>Lines</th></tr>
+  {graybar_reject_rows}
+</table>
+
+<p class="note">Data: City of Austin, Texas, data.austintexas.gov; Graybar Electric price list
+published by the New York State Office of General Services. Built {built}.</p>
 
 <script>
 vegaEmbed("#by-year", {by_year_spec}, {{actions: false}});
@@ -171,12 +208,17 @@ def render(con: duckdb.DuckDBPyConnection) -> str:
     data = {name: fetch(con, query) for name, query in QUERIES.items()}
     totals = data["totals"][0]
     checks = data["checks"][0]
+    graybar = data["graybar"][0]
     blanket = {row["quantity_source"]: row["lines"] for row in data["blanket"]}
 
     held_back_rows = "\n  ".join(
         f"<tr><td>{row['quarantine_reason']}</td><td class='num'>{row['lines']:,}</td>"
         f"<td class='num'>{money(row['dollars'])}</td></tr>"
         for row in data["held_back"]
+    )
+    graybar_reject_rows = "\n  ".join(
+        f"<tr><td>{row['reason']}</td><td class='num'>{row['lines']:,}</td></tr>"
+        for row in data["graybar_rejects"]
     )
     zero_lines = sum(blanket.values()) - blanket.get("field", 0)
     read_from_text = blanket.get("text_qty", 0) + blanket.get("text_price", 0)
@@ -212,6 +254,13 @@ def render(con: duckdb.DuckDBPyConnection) -> str:
         our_total=f"${checks['our_total']:,.2f}",
         held_back_rows=held_back_rows,
         blanket_text=blanket_text,
+        graybar_url=GRAYBAR_URL,
+        graybar_pages=f"{graybar['pages']:,}",
+        graybar_lines=f"{graybar['lines_read']:,}",
+        graybar_rows=f"{graybar['catalog_rows']:,}",
+        graybar_manufacturers=f"{graybar['manufacturers']:,}",
+        graybar_rejected=f"{graybar['rows_rejected']:,}",
+        graybar_reject_rows=graybar_reject_rows,
         built=date.today().isoformat(),
         by_year_spec=by_year,
         top_vendors_spec=top_vendors,

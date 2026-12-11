@@ -1,0 +1,22 @@
+version: 2
+
+sources:
+  - name: graybar
+    schema: raw
+    description: >
+      Graybar's New York State contract price list (contract PC67228, effective 2019-02-05),
+      parsed from the PDF by `python -m catalog_ingest.graybar`. Each printed line is checked
+      with Pydantic: rows that pass land in `price_list`, the others in `price_list_rejects`
+      with a reason code.
+    tables:
+      - name: price_list
+        identifier: graybar_price_list
+        description: One row per printed line that passed every check, with real types.
+      - name: price_list_rejects
+        identifier: graybar_price_list_rejects
+        description: >
+          Printed lines that failed a check, every field kept as printed. `reason` is the
+          first failed check; `all_reasons` lists them all.
+      - name: parse_log
+        identifier: graybar_parse_log
+        description: One row per PDF page with the lines read, kept and rejected on it.

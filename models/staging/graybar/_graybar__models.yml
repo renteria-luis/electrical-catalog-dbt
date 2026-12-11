@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_graybar__price_list
+    description: >
+      Graybar price-list rows with clear names. One row per row the parser kept; nothing is
+      filtered or merged here.
+    columns:
+      - name: graybar_stock_number
+        description: Graybar's own item number (8 digits).
+        data_tests: [unique, not_null]
+      - name: price_per_quantity
+        description: How many units the list and contract prices are for.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 100, 1000]
+                quote: false
+      - name: manufacturer_name
+        description: As printed; the brand comes from the manufacturer_names seed.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('manufacturer_names')
+                field: manufacturer_name
+      - name: manufacturer_part_number
+        description: Upper case, punctuation kept (FNM-1/2 and FNM-12 are different fuses).
+        data_tests: [not_null]
+      - name: product_category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Electrical
+                  - Hand Tools
+                  - Lighting
+                  - Power Tools
+                  - Maintenance/Cleaning
+                  - Safety and Security
+      - name: list_price
+        data_tests: [not_null]
+      - name: contract_price
+        data_tests: [not_null]
+      - name: source_page
+        description: PDF page the row was printed on.
