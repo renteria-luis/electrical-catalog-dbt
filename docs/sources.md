@@ -7,4 +7,4 @@
 
 The Graybar prices are from 2019. They describe that date only, so they are never compared with what Austin paid in other years or read as current prices.
 
-Neither source is stored in this repository. The ingest scripts will download them from the publishers, and CI will run on a small committed sample of real rows. The Austin portal lists no license for the dataset and credits it to the City of Austin, Texas (data.austintexas.gov).
+Neither source is stored in this repository; the ingest scripts download them from the publishers. CI runs on a small committed sample of real Austin rows. Nothing from the Graybar PDF is committed: the New York State Office of General Services site gives no terms for reusing its documents, and the list is Graybar's. CI tests the parser on made-up lines, and the workflow that builds the dashboard parses the full list. The Austin portal lists no license for the dataset and credits it to the City of Austin, Texas (data.austintexas.gov).

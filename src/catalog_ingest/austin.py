@@ -10,13 +10,12 @@ import json
 import os
 import random
 import re
-from datetime import UTC, datetime
 from pathlib import Path
 
 import duckdb
 import requests
 
-from catalog_ingest.load_metadata import sha256_of
+from catalog_ingest.load_metadata import load
 
 API_URL = "https://data.austintexas.gov/resource/3ebq-e9iz.json"
 # NIGP class 280 is electrical cable and wire, 285 is electrical equipment and supplies.
@@ -65,20 +64,6 @@ def fetch_control_totals():
             "$limit": 50000,
         }
     )
-
-
-def load(con, table, path, source):
-    """Replace the raw table with the file's rows, so loading the same file twice is safe."""
-    con.execute("create schema if not exists raw")
-    con.execute(
-        f"""
-        create or replace table raw.{table} as
-        select *, ? as _source, ? as _file_sha256, ? as _loaded_at
-        from read_json(?, format = 'array')
-        """,
-        [source, sha256_of(path), datetime.now(UTC), str(path)],
-    )
-    return con.execute(f"select count(*) from raw.{table}").fetchone()[0]
 
 
 def make_fixture(rows, size=500, seed=42):

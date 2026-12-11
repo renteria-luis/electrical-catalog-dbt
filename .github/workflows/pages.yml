@@ -29,6 +29,8 @@ jobs:
         run: uv sync --locked
       - name: Download the Austin data
         run: uv run python -m catalog_ingest.austin
+      - name: Download and parse the Graybar price list
+        run: uv run python -m catalog_ingest.graybar
       - name: dbt build
         run: uv run dbt build
       - name: Dashboard and dbt docs

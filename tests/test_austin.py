@@ -2,7 +2,8 @@ import json
 
 import duckdb
 
-from catalog_ingest.austin import fetch_all, load, make_fixture
+from catalog_ingest.austin import fetch_all, make_fixture
+from catalog_ingest.load_metadata import load
 
 
 def test_fetch_all_pages_until_a_short_page():

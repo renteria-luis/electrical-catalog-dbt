@@ -24,6 +24,7 @@ clean:
 
 ingest:
 	uv run python -m catalog_ingest.austin
+	uv run python -m catalog_ingest.graybar
 
 ingest-fixture:
 	uv run python -m catalog_ingest.austin --from-file data/fixtures/austin_po_lines_sample.json
