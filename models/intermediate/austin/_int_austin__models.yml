@@ -20,3 +20,32 @@ models:
         description: Quantity from the field or the text. NULL when none was found.
       - name: line_unit_price
         description: Unit price from the field or the text. NULL when none was found.
+
+  - name: int_austin__po_lines_flagged
+    description: Parsed lines with a stable id and duplicate flags. No row is removed.
+    columns:
+      - name: line_id
+        description: Hash of the business columns plus the copy number, so identical copies differ.
+        data_tests: [unique, not_null]
+      - name: duplicate_rank
+        description: 1 for the first copy of a line, 2 for the second identical copy, and so on.
+      - name: is_exact_duplicate
+        description: True on the second and later copies of a line identical in every field.
+        data_tests: [not_null]
+      - name: is_possible_duplicate
+        description: >
+          True when another line has the same PO, vendor, date, commodity, quantity, price and
+          total but differs elsewhere, usually in the description. Flag only.
+        data_tests: [not_null]
+
+  - name: int_austin__po_lines_checked
+    description: Every line with its quarantine reason, or NULL when it can go into reports.
+    columns:
+      - name: quarantine_reason
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['exact_duplicate', 'total_mismatch']
+
+  - name: int_austin__po_lines_clean
+    description: Lines with no quarantine reason. Reports read from here.

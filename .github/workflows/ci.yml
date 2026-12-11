@@ -24,4 +24,4 @@ jobs:
       - name: Load the sample data
         run: uv run python -m catalog_ingest.austin --from-file data/fixtures/austin_po_lines_sample.json
       - name: dbt build
-        run: uv run dbt build
+        run: uv run dbt build --exclude tag:full_data

@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: dim_vendor
+    description: >
+      One row per city vendor code, with the company it belongs to (merged codes share a
+      group) and its type.
+    columns:
+      - name: vendor_code
+        data_tests: [unique, not_null]
+      - name: vendor_group_code
+        description: The code of the company this code belongs to; its own code unless merged.
+        data_tests: [not_null]
+      - name: vendor_group_name
+        description: The most recent name typed on any line of the group.
+        data_tests: [not_null]
+      - name: vendor_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['distributor', 'manufacturer', 'contractor', 'unclassified']
+      - name: name_count
+        description: How many different names were typed for this code.
+
+  - name: austin_po_lines_quarantine
+    description: Lines held back from reports, each with its reason.
+    columns:
+      - name: line_id
+        data_tests: [unique, not_null]
+      - name: quarantine_reason
+        data_tests: [not_null]

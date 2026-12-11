@@ -36,6 +36,14 @@ Choices made while building this, with the reason for each. New ones go at the b
 
 **`M` is read as a price per foot** (2026-12-10). The city labels `M` "Thousand", but its 11 lines are wire bought 20 to 2,500 at a time for $0.07 to $1.14 each, which only makes sense per foot. Lines that really are per thousand feet (`MFT`) cost $39 to $2,200. No `M` or `MFT` line costs between $1.14 and $39, so $5 sits well clear of both. A test warns if a future `M` line costs more than $5; a price that high would mean the city used `M` for thousand after all, and the rule needs another look.
 
+## Quarantine
+
+**Lines are held back with a reason, never deleted** (2026-12-10). One model gives each line a reason or nothing; lines with a reason go to `austin_po_lines_quarantine`, the rest to the clean table. A test checks that clean plus held back adds up to staging, in lines and in dollars.
+
+**Exact duplicates are held back; near duplicates are only flagged** (2026-12-10). A second copy of a line with every field the same would count the spend twice. Lines that match on everything but the description are usually the same wire in different colors, so they stay in reports with a flag.
+
+**Quantity times price must give the total, within $0.05 or 1%** (2026-12-10). With an exact match, 10 good lines would fail: 5 because the total is rounded to the cent, and 5 transformer lines bought in fractions such as 1.3613 units, where the total is off by up to $2.07 on $70,648. With the margin, no line fails today, and the rule stays as a guard for future loads.
+
 ## Dashboard
 
 **A plain static page instead of a BI tool** (2026-12-10). The plan was an Evidence site, but Evidence now runs as a hosted service with a login. The dashboard is one HTML page built by a short Python script from the dbt tables, with charts drawn by Vega-Lite. GitHub Pages hosts it free, and it's rebuilt from the city's API on every push and every Monday.
