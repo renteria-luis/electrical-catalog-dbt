@@ -1,0 +1,36 @@
+# Labelling guide
+
+`labels/austin_label_sample.csv` holds 100 Austin purchase lines to label by hand. The labels are the answer key for the rules that read product type and attributes out of the text: each rule's precision and recall is measured against them.
+
+## How the lines were picked
+
+The sample was drawn once, before any attribute rule existed, so no rule can be tuned to it. `python -m catalog_ingest.label_sample` refuses to overwrite the file.
+
+- Lines are grouped by NIGP class-item (the first five digits of the commodity code). That gives 59 groups.
+- Each group gets seats in proportion to the square root of its size. Transformers are over half the lines, and a plain random draw would give them about 55 of the 100 seats; this way they get 14, and wire, meters and breakers still show up.
+- Within a group, lines are picked by a hash of their id with a fixed seed, so the same data always gives the same sample.
+- Lines with a phone number or a buyer or requestor name in the text were left out.
+
+## What to fill in
+
+Label only what the line itself says, in `item_description` or `commodity_description`. Leave a field blank when the line doesn't state it, even if you could guess. Use `notes` for anything odd.
+
+| Column | Values | Example from a description |
+|---|---|---|
+| `product_type` | transformer, wire_cable, breaker_panel, switchgear, meter, lighting, fuse, connector_fitting, motor_generator, tool, service, other | `TRANSFORMER, DISTRIBUTION, ...` → transformer |
+| `kva` | number, transformers only | `50KVA` → 50 |
+| `phase` | 1 or 3 | `SINGLE PHASE` → 1 |
+| `mount` | pole, pad, network, other | `POLE MOUNT` → pole |
+| `voltage` | the low-side or rated voltage as written, digits and slashes only | `120/240 VOLT` → 120/240; `480Y/277V` → 480Y/277 |
+| `wire_size` | AWG or kcmil as written | `#10` → 10 AWG; `4/0` → 4/0 AWG |
+| `conductor` | copper or aluminum | `STRD Copper` → copper |
+| `insulation` | the type as written | `THHN` |
+| `amps` | number | `20A` → 20 |
+| `poles` | number, breakers and switches only | `2P` → 2 |
+| `notes` | free text | |
+
+Rules for the hard cases:
+
+- One line, several items: label the first item and write "several items" in `notes`.
+- Services, freight and maintenance agreements are `service`, with no attributes.
+- A line with no description gets a `product_type` from `commodity_description` only when that names one product; otherwise `other`.

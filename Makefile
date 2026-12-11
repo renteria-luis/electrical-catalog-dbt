@@ -1,4 +1,4 @@
-.PHONY: setup lint test build check clean ingest ingest-fixture profile
+.PHONY: setup lint test build check clean ingest ingest-fixture profile site
 
 export DBT_PROFILES_DIR := .
 
@@ -30,3 +30,9 @@ ingest-fixture:
 
 profile:
 	for f in analyses/*.sql; do uv run dbt show --quiet --select $$(basename $$f .sql) --limit 30; done
+
+site:
+	uv run dbt docs generate --static
+	uv run python -m catalog_ingest.dashboard --out site/index.html
+	mkdir -p site/dbt-docs
+	cp target/static_index.html site/dbt-docs/index.html

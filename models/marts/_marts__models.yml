@@ -29,3 +29,29 @@ models:
         data_tests: [unique, not_null]
       - name: quarantine_reason
         data_tests: [not_null]
+
+  - name: fct_austin_spend
+    description: >
+      Spend per city vendor code and award year, from the clean lines. Held-back lines are not
+      in it; together with austin_po_lines_quarantine it matches the city's own totals.
+    columns:
+      - name: award_year
+        data_tests: [not_null]
+      - name: vendor_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_vendor')
+                field: vendor_code
+      - name: vendor_group_name
+        data_tests: [not_null]
+      - name: vendor_type
+        data_tests: [not_null]
+      - name: line_count
+        description: Clean purchase lines.
+      - name: po_count
+        description: Distinct purchase orders.
+      - name: spend
+        description: Sum of line totals in US dollars.
+        data_tests: [not_null]

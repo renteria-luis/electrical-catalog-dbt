@@ -44,6 +44,16 @@ Choices made while building this, with the reason for each. New ones go at the b
 
 **Quantity times price must give the total, within $0.05 or 1%** (2026-12-10). With an exact match, 10 good lines would fail: 5 because the total is rounded to the cent, and 5 transformer lines bought in fractions such as 1.3613 units, where the total is off by up to $2.07 on $70,648. With the margin, no line fails today, and the rule stays as a guard for future loads.
 
+## Spend
+
+**The spend table is one row per vendor code and award year** (2026-12-10). That's the grain of the city's own totals, so a test compares the two row by row: spend plus held-back lines must equal the city's line count and dollars for every pair. The dashboard adds codes up into companies.
+
+## Labelling
+
+**100 lines are labelled by hand before any attribute rule exists** (2026-12-10). The sample is drawn by NIGP class-item, with seats in proportion to the square root of each group's size, so transformers get 14 seats instead of about 55 and smaller product groups still show up. The file is frozen: the script won't overwrite it. How to label is in [labelling.md](labelling.md).
+
+**Lines with contact details stay out of the repo** (2026-12-10). Some descriptions carry a staff member's phone number or a "Buyer:" or "Requestor:" name. Both the CI sample and the label sample skip those lines.
+
 ## Dashboard
 
 **A plain static page instead of a BI tool** (2026-12-10). The plan was an Evidence site, but Evidence now runs as a hosted service with a login. The dashboard is one HTML page built by a short Python script from the dbt tables, with charts drawn by Vega-Lite. GitHub Pages hosts it free, and it's rebuilt from the city's API on every push and every Monday.

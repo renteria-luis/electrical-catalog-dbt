@@ -27,7 +27,10 @@ RAW_DIR = Path("data/raw")
 LINES_FILE = RAW_DIR / "austin_po_lines.json"
 TOTALS_FILE = RAW_DIR / "austin_control_totals.json"
 FIXTURE_FILE = Path("data/fixtures/austin_po_lines_sample.json")
-PHONE = re.compile(r"\d{3}[-. )]+\d{3}[-. ]\d{4}")
+# phone numbers (with or without area code) and the words that come before a staff name
+PERSONAL_DETAILS = re.compile(
+    r"\d{3}[-. )]*\d{3}[-. ]\d{4}|\b\d{3}-\d{4}\b|(?i:\b(?:buyer|requestor|requested by|attn)\b)"
+)
 
 
 def get(params):
@@ -79,8 +82,10 @@ def load(con, table, path, source):
 
 
 def make_fixture(rows, size=500, seed=42):
-    """A small random sample of real rows for CI, skipping lines that contain a phone number."""
-    candidates = [row for row in rows if not PHONE.search(row.get("extended_description", ""))]
+    """A small random sample of real rows for CI, skipping lines with a phone number or a name."""
+    candidates = [
+        row for row in rows if not PERSONAL_DETAILS.search(row.get("extended_description") or "")
+    ]
     return random.Random(seed).sample(candidates, min(size, len(candidates)))
 
 

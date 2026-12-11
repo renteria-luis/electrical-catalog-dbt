@@ -1,0 +1,49 @@
+name: pages
+
+# Rebuilds the dashboard and the dbt docs from the city's live data and publishes them.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 12 * * 1"  # Mondays, to pick up new purchase lines
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: .
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Download the Austin data
+        run: uv run python -m catalog_ingest.austin
+      - name: dbt build
+        run: uv run dbt build
+      - name: Dashboard and dbt docs
+        run: make site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

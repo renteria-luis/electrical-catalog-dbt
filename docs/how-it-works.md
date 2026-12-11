@@ -7,11 +7,12 @@ Python reads the two inputs SQL cannot: the paged Socrata API and the tables ins
 3. Quarantine. A row that breaks a rule leaves the clean path with a reason code. Pydantic checks PDF rows as they are parsed, and the Austin rules run in dbt. Clean plus quarantined rows must add back to staging in row count and in dollars.
 4. Products and prices. The same product is resolved across distributors and years from parsed attributes (kVA, phase and voltage for transformers; gauge and insulation for wire), and its price is tracked over time. Austin lines match the Graybar list by manufacturer part number where a line has one.
 5. Metrics. Spend and price tables, each with a written definition, are checked against totals the Austin API computes itself, and they feed the dashboard.
+6. Dashboard. A short Python script reads the spend tables and writes one static HTML page with Vega-Lite charts. A GitHub Actions workflow downloads the live data, runs dbt, builds the page and the dbt docs, and publishes both on GitHub Pages on every push and every Monday.
 
 ## Layout
 
 ```text
-src/catalog_ingest/   Python ingest code and schema checks
+src/catalog_ingest/   Python: ingest, schema checks, dashboard page, label sample
 models/staging/       one model per source
 models/intermediate/  parsing and matching steps
 models/marts/         dimension, fact and metric tables
@@ -19,6 +20,7 @@ seeds/                mapping tables: units of measure, vendor merges, vendor ty
 data_tests/           singular dbt tests
 analyses/             profiling queries
 tests/                pytest suite
+labels/               hand-labelled sample used to measure the rules
 ```
 
 dbt reads `profiles.yml` from the repository root and writes the warehouse to `data/warehouse.duckdb`. Set `DUCKDB_PATH` to put it somewhere else.

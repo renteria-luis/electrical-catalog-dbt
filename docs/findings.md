@@ -43,4 +43,11 @@ Only 3 groups (6 lines) are identical in every column. Drop the description from
 
 There are 23 unit codes. Most lines are `EA` (15,665), but wire also comes per foot (`FT`, 254), per hundred (`C`, 6) and per thousand (`MFT` 16, `M` 11). A price per `MFT` is a thousand times a price per foot, so units map through a table that carries the multiplier before any price is compared.
 
-`M` doesn't behave the way its label says. The dataset calls it "Thousand", but the `M` lines are wire bought 500 at a time at about $0.15 each, which only makes sense as a price per foot. The `MFT` lines look right: half a unit to two units at $39 to $2,200 each.
+`M` doesn't behave the way its label says. The dataset calls it "Thousand", but the 11 `M` lines are wire bought 20 to 2,500 at a time for $0.07 to $1.14 each, which only makes sense as a price per foot. The `MFT` lines look right: half a unit to two units at $39 to $2,200 each.
+
+## After the first cleaning models
+
+- 913 of the 3,306 zero-quantity lines get a quantity and unit price back from their text. The other 2,393 still count toward spend.
+- 296 lines share a purchase with another line that differs only in its description. They're flagged and kept. The 3 exact copies are held back.
+- 20 lines sold by the each have a fractional quantity, such as 1.3613 transformers. The total is right; the quantity looks back-calculated from a partial payment. Price comparisons will need to skip or explain them.
+- Spend plus the held-back lines matches the city's own totals for all 1,254 vendor and year pairs, to the cent.

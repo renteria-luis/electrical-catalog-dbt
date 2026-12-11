@@ -35,9 +35,12 @@ def test_loading_the_same_file_twice_keeps_one_copy(tmp_path):
     assert {"_source", "_file_sha256", "_loaded_at"} <= set(columns)
 
 
-def test_fixture_skips_lines_with_phone_numbers_and_is_repeatable():
+def test_fixture_skips_lines_with_phone_numbers_or_names_and_is_repeatable():
     rows = [{"extended_description": f"line {i}"} for i in range(50)]
     rows.append({"extended_description": "WO 523180 call 512-438-9766"})
+    rows.append({"extended_description": "buyer jane doe @512555-0100"})
+    rows.append({"extended_description": "REQUESTOR: JOHN ROE"})
+    rows.append({"extended_description": "Buyer: Jane Doe 555-0100"})
     sample = make_fixture(rows, size=60)
     assert len(sample) == 50
     assert make_fixture(rows, size=10) == make_fixture(rows, size=10)
