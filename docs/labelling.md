@@ -34,3 +34,15 @@ Rules for the hard cases:
 - One line, several items: label the first item and write "several items" in `notes`.
 - Services, freight and maintenance agreements are `service`, with no attributes.
 - A line with no description gets a `product_type` from `commodity_description` only when that names one product; otherwise `other`.
+- A description that is only a blank receiving form ("RC LN___ QTY DEL___"), a work order or a contract number counts as no description.
+- When the description and the commodity disagree, the description wins and `notes` says so. A ratchet filed under crimp connectors is a `tool`.
+- Voltages in kV are written in volts: `15KV` → 15000, `15.5KV` → 15500.
+- Read an attribute only from words, never from a part number: `TFJ224224` gives no amps or poles.
+
+What goes in each type, where it isn't obvious:
+
+- `wire_cable` is wire that carries current, including cords. Guy wire, lashing wire and cable ties are `other`.
+- `connector_fitting` covers connectors, lugs, cable terminations, conduit and its fittings, bushings and strut fittings.
+- `meter` covers revenue, power-quality and hand-held meters, and current transformers sold for metering. Testers are `tool`.
+- `switchgear` covers switchgear, reclosers and interrupters. Relays, contactors, receptacles, capacitors, insulators and ground rods are `other`.
+- `lighting` covers lamps, ballasts, fixtures, light poles, flashlights and street-light controls.

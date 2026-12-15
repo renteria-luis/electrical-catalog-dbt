@@ -54,6 +54,8 @@ Choices made while building this, with the reason for each. New ones go at the b
 
 **Lines with contact details stay out of the repo** (2026-12-10). Some descriptions carry a staff member's phone number or a "Buyer:" or "Requestor:" name. Both the CI sample and the label sample skip those lines.
 
+**The 100 lines are labelled, with the hard cases written into the guide** (2026-12-14). A third of the lines (33) are `other`: relays, receptacles, capacitors, contract numbers, mixed supplies. Only 2 lines are breakers and 5 are wire, and no line states a pole count. That's enough to measure product type and transformer attributes; breaker and wire attributes need more lines before a number means anything.
+
 ## Dashboard
 
 **A plain static page instead of a BI tool** (2026-12-10). The plan was an Evidence site, but Evidence now runs as a hosted service with a login. The dashboard is one HTML page built by a short Python script from the dbt tables, with charts drawn by Vega-Lite. GitHub Pages hosts it free, and it's rebuilt from the city's API on every push and every Monday.
