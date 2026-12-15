@@ -56,6 +56,10 @@ Choices made while building this, with the reason for each. New ones go at the b
 
 **The 100 lines are labelled, with the hard cases written into the guide** (2026-12-14). A third of the lines (33) are `other`: relays, receptacles, capacitors, contract numbers, mixed supplies. Only 2 lines are breakers and 5 are wire, and no line states a pole count. That's enough to measure product type and transformer attributes; breaker and wire attributes need more lines before a number means anything.
 
+**50 more lines for wire and breakers** (2026-12-15). The first sample holds 5 wire lines and 2 breakers, too few for a precision figure on wire size or amps to mean anything. A second sample adds 25 wire lines and 25 breaker lines, drawn and labelled before any attribute rule exists. Only 5 of the first 25 lines drawn from the breaker class were breakers (the rest were conduit, boxes and fittings), so the breaker half now keeps only lines that say "breaker". That makes the sample fit for measuring attributes and useless for measuring product type, which the first sample covers.
+
+**Staff names removed from the samples** (2026-12-15). The phone and "Buyer:" filter let five staff names through: one after "ordered for", one after "solicited by" and three typed with no lead-in. The filter now also skips lines with "ordered for", "requested for" or "solicited by". The three it can't catch, and the one already in the frozen first sample, were replaced with "[name removed]" by hand; the line ids still point to the full lines in the warehouse.
+
 ## Dashboard
 
 **A plain static page instead of a BI tool** (2026-12-10). The plan was an Evidence site, but Evidence now runs as a hosted service with a login. The dashboard is one HTML page built by a short Python script from the dbt tables, with charts drawn by Vega-Lite. GitHub Pages hosts it free, and it's rebuilt from the city's API on every push and every Monday.

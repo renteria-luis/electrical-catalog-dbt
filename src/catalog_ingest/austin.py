@@ -28,7 +28,8 @@ TOTALS_FILE = RAW_DIR / "austin_control_totals.json"
 FIXTURE_FILE = Path("data/fixtures/austin_po_lines_sample.json")
 # phone numbers (with or without area code) and the words that come before a staff name
 PERSONAL_DETAILS = re.compile(
-    r"\d{3}[-. )]*\d{3}[-. ]\d{4}|\b\d{3}-\d{4}\b|(?i:\b(?:buyer|requestor|requested by|attn)\b)"
+    r"\d{3}[-. )]*\d{3}[-. ]\d{4}|\b\d{3}-\d{4}\b"
+    r"|(?i:\b(?:buyer|requestor|(?:requested|ordered|solicited) (?:for|by)|attn)\b)"
 )
 
 
