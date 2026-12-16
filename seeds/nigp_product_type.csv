@@ -1,0 +1,57 @@
+class_item,product_type,class_name
+280,wire_cable,Electrical cables and wires
+28000,wire_cable,Electrical cables and wires
+28008,wire_cable,"Appliance, fixture and portable cables and wires"
+28016,wire_cable,Bare cables and wires
+28024,wire_cable,Building cables and wires
+28029,wire_cable,Communications cable
+28030,wire_cable,Control cables and wires
+28058,wire_cable,"Cable, grounding, copper stranded"
+28065,wire_cable,"Cable, submarine"
+28070,wire_cable,Telephone cables and wires
+28080,wire_cable,Underground cables and wires
+28090,wire_cable,Weatherproof cables and wires
+28095,wire_cable,Wire and cable (not otherwise classified)
+28502,meter,"Analyzer, electric power demand"
+28505,lighting,Beacon light systems
+28506,lighting,Ballasts
+28517,connector_fitting,"Conduit and fittings, fiber and asbestos-cement"
+28518,connector_fitting,"Conduit and fittings, cast and malleable iron"
+28519,connector_fitting,"Conduit and fittings, plastic"
+28521,connector_fitting,"Conduit and fittings, aluminum"
+28523,connector_fitting,"Conduit fittings, steel"
+28524,connector_fitting,"Conduit and fittings, brass, bronze and copper"
+28527,lighting,"Control devices, lighting"
+28529,lighting,"Dimmers, light"
+28530,tool,Dielectric tools
+28532,lighting,Lamp energy saving devices
+28534,fuse,"Fuses, fuse blocks and holders"
+28537,motor_generator,"Generators, portable"
+28539,motor_generator,"Generators, stationary"
+28545,lighting,"Lamps, projector"
+28546,lighting,"Lamps, construction and miniature"
+28549,lighting,"Lamps, miscellaneous"
+28550,lighting,"Lamps, fluorescent, incandescent and others"
+28552,lighting,"Lamps, portable"
+28554,lighting,"Lighting fixtures, indoor"
+28555,lighting,"Lighting, area, pole mounted"
+28556,lighting,"Lighting fixtures, outdoor"
+28557,lighting,"Lighting, solar powered"
+28558,lighting,"Lighting units, emergency"
+28560,tool,"Locators, cable"
+28561,meter,"Meters, power consumption"
+28562,meter,"Meters, power line"
+28563,meter,"Meters, hand held"
+28567,switchgear,Power systems switchgear
+28568,motor_generator,"Motors, fractional HP"
+28570,motor_generator,"Motors, integral HP, single phase"
+28571,motor_generator,"Motors, integral HP, three phase"
+28576,lighting,Street lighting luminaires
+28580,lighting,Street light poles
+28581,tool,Electricians' and linemen's tools
+28582,transformer,"Transformer equipment, 1 kVA and less"
+28583,lighting,"Towers, light"
+28585,transformer,"Transformers, dry type"
+28586,transformer,"Transformers, power distribution"
+28587,transformer,"Transformers, substation"
+28593,connector_fitting,"Wire molding, raceways and fittings"

@@ -3,7 +3,7 @@ version: "0.1.0"
 profile: electrical_catalog
 
 model-paths: ["models"]
-seed-paths: ["seeds"]
+seed-paths: ["seeds", "labels"]
 test-paths: ["data_tests"]
 analysis-paths: ["analyses"]
 macro-paths: ["macros"]

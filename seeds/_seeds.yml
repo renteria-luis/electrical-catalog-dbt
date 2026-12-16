@@ -50,3 +50,80 @@ seeds:
         data_tests: [unique, not_null]
       - name: manufacturer
         description: The brand. Empty when the printed name is not a manufacturer.
+
+  - name: nigp_product_type
+    description: >
+      The product type for NIGP class-items whose name describes one kind of product, checked
+      by hand. Used only when a line's own text names no product. Class-items that mix
+      products (circuit breakers with boxes, wiring devices, general supplies) are left out
+      and give `other`.
+    config:
+      column_types:
+        class_item: varchar
+    columns:
+      - name: class_item
+        description: The first five digits of the commodity code (three for class-level codes).
+        data_tests: [unique, not_null]
+      - name: product_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: &product_types
+                  - transformer
+                  - wire_cable
+                  - breaker_panel
+                  - switchgear
+                  - meter
+                  - lighting
+                  - fuse
+                  - connector_fitting
+                  - motor_generator
+                  - tool
+                  - service
+                  - other
+
+  - name: austin_label_sample
+    description: >
+      100 Austin lines labelled by hand before any attribute rule existed (docs/labelling.md).
+      The answer key for product type and attributes. Lives in labels/.
+    config:
+      column_types: &label_types
+        line_id: varchar
+        stratum: varchar
+        commodity_code: varchar
+        product_type: varchar
+        kva: varchar
+        phase: varchar
+        mount: varchar
+        voltage: varchar
+        wire_size: varchar
+        conductor: varchar
+        insulation: varchar
+        amps: varchar
+        poles: varchar
+        notes: varchar
+    columns:
+      - name: line_id
+        data_tests: [unique, not_null]
+      - name: product_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: *product_types
+
+  - name: austin_label_sample_wire_breakers
+    description: >
+      50 more wire and breaker lines, labelled the same way, for wire and breaker attributes.
+      Picked by type, so it is not used to measure product type. Lives in labels/.
+    config:
+      column_types: *label_types
+    columns:
+      - name: line_id
+        data_tests: [unique, not_null]
+      - name: product_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: *product_types
