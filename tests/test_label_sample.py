@@ -38,3 +38,25 @@ def test_write_refuses_to_overwrite(tmp_path):
     write([{"line_id": "L1"}], path)
     with pytest.raises(SystemExit):
         write([{"line_id": "L2"}], path)
+
+
+def test_draw_can_keep_some_strata_and_skip_lines_already_drawn():
+    con = duckdb.connect()
+    make_lines(con)
+
+    rows = draw(con, size=10, strata=["28012"], exclude=["L311"], text_pattern="item 31")
+
+    # class-item 28012 holds L300 to L329; "item 31" keeps L310 to L319, minus the excluded one
+    assert {row["line_id"] for row in rows} == {f"L31{i}" for i in range(10)} - {"L311"}
+
+
+def test_draw_can_keep_only_lines_with_a_description():
+    con = duckdb.connect()
+    make_lines(con)
+    con.sql("update int_austin__po_lines_clean set item_description = null where line_id = 'L320'")
+
+    every_line = draw(con, size=30, strata=["28012"])
+    described = draw(con, size=30, strata=["28012"], described_only=True)
+
+    assert "L320" in {row["line_id"] for row in every_line}
+    assert "L320" not in {row["line_id"] for row in described}
