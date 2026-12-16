@@ -74,6 +74,11 @@ models:
           - accepted_values:
               arguments:
                 values: [description, commodity_item, commodity_class, none]
+      - name: is_several_items
+        description: >
+          True when the description repeats an item marker ("(1) ...", "2 EA", "QTY", "@ $"), so
+          it lists several items and no single product key can describe it.
+        data_tests: [not_null]
       - name: spec_number
         description: The city specification, such as E-1579. Transformers and switchgear only.
       - name: kva
@@ -86,6 +91,15 @@ models:
                 values: [1, 3]
       - name: mount
         description: pole, pad or network. Transformers and switchgear only.
+      - name: item_condition
+        description: >
+          used or refurbished when the text says so ("TRANSFORMER, USED, ..."); blank for new or
+          unstated. Transformers only. Part of the product key, since a used unit costs a
+          fraction of a new one.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [used, refurbished]
       - name: voltage
         description: >
           Low-side or rated voltage in volts: a pair such as 120/240 or 480Y/277 when the text
@@ -107,6 +121,23 @@ models:
           The part number with letters and digits only, for matching. Blank when that leaves
           three characters or fewer.
 
+  - name: int_austin__po_line_products
+    description: >
+      One row per clean line with its product key, through one of two identity paths
+      (part_number or attributes), or the reason it has none.
+    columns:
+      - name: line_id
+        data_tests: [unique, not_null]
+      - name: identity_path
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [part_number, attributes]
+      - name: product_key
+        description: "pn|<part number>, or the type and its key attributes joined by |."
+      - name: unresolved_reason
+        description: several_items, no_rules_for_type or missing_attributes; blank when a key was found.
+
 unit_tests:
   - name: test_product_type_comes_from_the_first_text_that_names_one
     model: int_austin__po_line_attributes
@@ -120,6 +151,7 @@ unit_tests:
           - {line_id: t5, commodity_code: "2859528", commodity_description: "CONNECTORS, CABLE, CRIMP TYPE", item_description: "Proto 1/2 in drive ratchet"}
           - {line_id: t6, commodity_code: "28595", commodity_description: "Wiring Devices", item_description: "CORD, EXTENSION, 50 FT, WITH MOULDED PLUG"}
           - {line_id: t7, commodity_code: "28537", commodity_description: "Generators, Portable", item_description: "Annual service agreement for the standby generator"}
+          - {line_id: t8, commodity_code: "28586", commodity_description: "Transformers, Power Distribution", item_description: "TRANSFORMER, NETWORK, 3-PHASE, 2000KVA, 34.5KV, 480Y/277 VOLTS, REFURBISHED IN ACCORDANCE WITH SPECIFICATION E-709."}
       - input: ref('nigp_product_type')
         rows:
           - {class_item: "28561", product_type: meter}
@@ -135,6 +167,7 @@ unit_tests:
         - {line_id: t5, product_type: tool, product_type_source: description}
         - {line_id: t6, product_type: wire_cable, product_type_source: description}
         - {line_id: t7, product_type: service, product_type_source: description}
+        - {line_id: t8, product_type: transformer, product_type_source: description}
 
   - name: test_transformer_attributes
     model: int_austin__po_line_attributes
@@ -142,17 +175,27 @@ unit_tests:
       - input: ref('int_austin__po_lines_clean')
         rows:
           - {line_id: a1, commodity_code: "28586", commodity_description: "Transformers", item_description: "TRANSFORMER, PAD-MOUNTED, 3 PHASE, 208Y/120V, 4W, 300 KVA, 12.47KV, PER SPECIFICATION E-0649"}
-          - {line_id: a2, commodity_code: "28586", commodity_description: "Transformers", item_description: "TRANSFORMER, DISTRIBUTION, SINGLE PHASE, POLE MOUNT, 25KVA, 277/480  VOLT, SPEC 1579 DATED 3-9-09"}
+          - {line_id: a2, commodity_code: "28586", commodity_description: "Transformers", item_description: "TRANSFORMER, DISTRIBUTION, SINGLE PHASE, POLE MOUNT, 25KVA, 277/480  VOLT, SPEC 1579 DATED 3-9-09, WILL BE USED AS A SPARE"}
+          - {line_id: a4, commodity_code: "28586", commodity_description: "Transformers", item_description: "TRANSFORMER, NETWORK, 3-PHASE, 2000KVA, 34.5KV, 480Y/277 VOLTS IN ACCORDANCE WITH LATEST REVISION OF SPECIFICATION E-709"}
+          - {line_id: a5, commodity_code: "28586", commodity_description: "Transformers", item_description: "TRANSFORMER, USED, DISTRIBUTION, SINGLE PHASE, PAD MOUNT, 167 KVA, 120/240 VOLT, PURCHASING SPECIFICATION E-1581"}
+          - {line_id: a6, commodity_code: "28586", commodity_description: "Transformers", item_description: "TRANSFORMER, REFUBISHED, DISTRIBUTION, SINGLE PHASE, POLE MOUNT, 50 KVA, 120/240 VOLT, 2 HV BUSHINGS, SPECS E-1579 DATED 01/01/03"}
+          - {line_id: a7, commodity_code: "28586", commodity_description: "Transformers", item_description: "TRANSFORMER, REFURB, DISTRIBUTION, SINGLE PHASE, POLE MOUNT, DOE, 25KVA, 277/480 VOLT"}
           - {line_id: a3, commodity_code: "28596", commodity_description: "UNINTERRUPTIBLE POWER SUPPLIES", item_description: "UPS SYSTEM, 10 KVA, 208V, POLE MOUNT KIT"}
       - input: ref('nigp_product_type')
         rows:
           - {class_item: "28586", product_type: transformer}
     expect:
       rows:
-        - {line_id: a1, product_type: transformer, kva: 300, phase: 3, mount: pad, voltage: "208Y/120", spec_number: E-0649}
-        - {line_id: a2, product_type: transformer, kva: 25, phase: 1, mount: pole, voltage: "277/480", spec_number: E-1579}
+        - {line_id: a1, product_type: transformer, kva: 300, phase: 3, mount: pad, voltage: "208Y/120", spec_number: E-649, item_condition: null}
+        - {line_id: a2, product_type: transformer, kva: 25, phase: 1, mount: pole, voltage: "277/480", spec_number: E-1579, item_condition: null}
+        # a three-digit spec number, and the low side of 34.5 kV to 480Y/277 V
+        - {line_id: a4, product_type: transformer, kva: 2000, phase: 3, mount: network, voltage: "480Y/277", spec_number: E-709, item_condition: null}
+        # used and refurbished (even misspelled) units are told apart from new ones; "WILL BE USED AS" (a2) is not a condition
+        - {line_id: a5, product_type: transformer, kva: 167, phase: 1, mount: pad, voltage: "120/240", spec_number: E-1581, item_condition: used}
+        - {line_id: a6, product_type: transformer, kva: 50, phase: 1, mount: pole, voltage: "120/240", spec_number: E-1579, item_condition: refurbished}
+        - {line_id: a7, product_type: transformer, kva: 25, phase: 1, mount: pole, voltage: "277/480", spec_number: null, item_condition: refurbished}
         # kVA and mount belong to transformers; the voltage is kept for any type
-        - {line_id: a3, product_type: other, kva: null, phase: null, mount: null, voltage: "208", spec_number: null}
+        - {line_id: a3, product_type: other, kva: null, phase: null, mount: null, voltage: "208", spec_number: null, item_condition: null}
 
   - name: test_wire_attributes
     model: int_austin__po_line_attributes
@@ -186,16 +229,19 @@ unit_tests:
           - {line_id: b3, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "PANELBOARD, 3 PHASE, 400 AMP MAIN, 42 SINGLE POLE SPACES"}
           - {line_id: b4, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "Part # QO-120 plug-on breaker, 20A"}
           - {line_id: b5, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "Part Number 900 111 breaker position sensor"}
+          - {line_id: b7, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "(1) Breaker Control Panel per drawing (1) Fuse Block, 2 Pole, 30Amp"}
           - {line_id: b6, commodity_code: "28512", commodity_description: "Electrical Equipment", item_description: "QTY (2) - PN: 324 - 1-1/4 IN PLASTIC BUSHING"}
       - input: ref('nigp_product_type')
         rows: []
     expect:
       rows:
-        - {line_id: b1, product_type: breaker_panel, poles: 3, amps: 100, phase: null, voltage: "480", part_number_key: null}
+        - {line_id: b1, product_type: breaker_panel, poles: 3, amps: 100, phase: null, voltage: "480", part_number_key: null, is_several_items: false}
         # a range is not a rating; the breaker is named before the panelboard, so poles stay
-        - {line_id: b2, product_type: breaker_panel, poles: 1, amps: null, phase: null, voltage: null, part_number_key: null}
-        - {line_id: b3, product_type: breaker_panel, poles: null, amps: 400, phase: 3, voltage: null, part_number_key: null}
-        - {line_id: b4, product_type: breaker_panel, poles: null, amps: 20, phase: null, voltage: null, part_number_key: QO120}
+        - {line_id: b2, product_type: breaker_panel, poles: 1, amps: null, phase: null, voltage: null, part_number_key: null, is_several_items: false}
+        - {line_id: b3, product_type: breaker_panel, poles: null, amps: 400, phase: 3, voltage: null, part_number_key: null, is_several_items: false}
+        - {line_id: b4, product_type: breaker_panel, poles: null, amps: 20, phase: null, voltage: null, part_number_key: QO120, is_several_items: false}
         # a part number with a space keeps both groups; one of 3 characters is too short to trust
-        - {line_id: b5, product_type: breaker_panel, poles: null, amps: null, phase: null, voltage: null, part_number_key: "900111"}
-        - {line_id: b6, product_type: connector_fitting, poles: null, amps: null, phase: null, voltage: null, part_number_key: null}
+        - {line_id: b5, product_type: breaker_panel, poles: null, amps: null, phase: null, voltage: null, part_number_key: "900111", is_several_items: false}
+        # several items on one line are flagged, so no product key is built from them
+        - {line_id: b7, product_type: breaker_panel, poles: 2, amps: 30, phase: null, voltage: null, part_number_key: null, is_several_items: true}
+        - {line_id: b6, product_type: connector_fitting, poles: null, amps: null, phase: null, voltage: null, part_number_key: null, is_several_items: false}

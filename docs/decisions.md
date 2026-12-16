@@ -74,6 +74,28 @@ Choices made while building this, with the reason for each. New ones go at the b
 
 **One rule bug and one label fixed after the first run** (2026-12-15). Poles skipped every line that mentioned a panelboard, including "AC circuit breaker, 2 pole ... for 225 amp AC panelboards". Now the exception applies only when a panelboard is named before any breaker; poles recall went from 0.78 to 1.0. The label for a CAT6 patch cable left the conductor blank, though its commodity name says "STRANDED COPPER" and the guide counts commodity names; it now says copper, which moved conductor precision from 0.9 to 1.0. Rules that are wrong for other reasons stay as they are, so the figures above include them: "Cable and Electrical Supplies for SLR Renovation" reads as wire, and a date ("8/4/25 PR") reads as a 4 AWG wire size.
 
+## Products and prices
+
+**A product is a part number or a set of attributes** (2026-12-15). `dim_product` has one row per product key. A line that names a part number ("Part # 3BR1224L125") gets that number as its key. A transformer, wire or breaker line with no part number gets its type and the attributes that define it: transformers by spec, kVA, phase, mount, low-side voltage and condition; wire by size, conductor and insulation; breakers by amps, poles and voltage. A part number wins when a line has both. The two paths are never merged, because nothing in the data says that a part number and a description are the same product.
+
+**Wire needs a size and an insulation type** (2026-12-15). A size and a conductor alone grouped hook-up wire with multi-conductor cable, six times apart in price. Transformers need kVA and phase; breakers need amps and poles. A line without them keeps a reason: `missing_attributes`, or `no_rules_for_type` for types with no identity rules yet (lighting, meters, other).
+
+**Condition is part of the transformer key** (2026-12-15). "TRANSFORMER, USED, ..." and "TRANSFORMER, REFURBISHED, ..." cost a fraction of a new unit, so they are separate products. How this was found is in [debugging](debugging/2026-12-15-same-transformer-22x-price-gap.md).
+
+**Prices compare per base unit** (2026-12-15). `fct_purchase_line` divides each price by the unit's size in `uom_map`, so wire bought per foot or per 1,000 feet (MFT) compares per foot, and items bought per hundred (C) compare per each. Blanket lines whose quantity was read from the text have no unit code, so they have no base price and stay out of the price tables; they still count in spend.
+
+**Vendor prices are compared within a year** (2026-12-15). `fct_product_vendor_price` has one row per product, award year, base unit and vendor group. The price is spend over units, so a 50-unit order weighs more than a single unit. Prices from different years are never compared, since 17 years of inflation would swamp any difference between vendors.
+
+**Price changes look one purchase back** (2026-12-15). `fct_product_price_change` uses LAG over a product's purchases in the same base unit, ordered by award date, with the line id breaking ties. Lines on the same purchase order sit next to each other with no change, so changes over time need `days_since_previous > 0`.
+
+**Some lines get no product key on purpose** (2026-12-15). A line that lists several items ("(1) Breaker Control Panel ... (1) Fuse Block, 2 Pole, 30Amp") would take the attributes of whichever item the rules read, so a $13,605 panel shared a key with an $8.20 breaker. Lines that repeat an item marker ("(1)", "2 EA", "QTY", "@ $") get the reason `several_items` instead (129 lines). Service lines never take the part-number path, because freight quoting the part it ships ("Freight for 1 ea Pump & Motor Assy, PN# M10532") is not that part.
+
+**A tenfold price change is a warning** (2026-12-15). `warn_extreme_price_change` lists any purchase whose price per base unit moved more than tenfold from the previous one. One line trips it today: 600 kcmil THHN wire at $5.65 per foot, then $8,280 "per EA", where EA means a 300-foot cut. The unit code says each on both lines, so the seed cannot tell them apart; the warning keeps it in view until the city's unit is fixed or a rule reads the length from the text.
+
+**The marts that feed reports have enforced contracts** (2026-12-15). `dim_product`, `fct_purchase_line`, `fct_product_vendor_price` and `fct_product_price_change` declare every column and type. If a change to the SQL turns a price into text or drops a column, the build fails before a dashboard reads the table.
+
+**Measured** (2026-12-15). 11,395 of the 19,476 clean lines (59%) resolve to one of 800 products: 10,564 by attributes and 831 by part number. The 105 transformer products resolved by attributes cover 10,449 lines. 74 products were sold by more than one vendor group. Of the 1,085 vendor-year prices for products sold by two or more vendors in a year, 956 are within 10% of the cheapest.
+
 ## Dashboard
 
 **A plain static page instead of a BI tool** (2026-12-10). The plan was an Evidence site, but Evidence now runs as a hosted service with a login. The dashboard is one HTML page built by a short Python script from the dbt tables, with charts drawn by Vega-Lite. GitHub Pages hosts it free, and it's rebuilt from the city's API on every push and every Monday.
