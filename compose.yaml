@@ -1,0 +1,12 @@
+# docker compose run --rm pipeline           download everything, load it and run dbt build
+# docker compose run --rm pipeline sample    the 500 committed Austin lines, no download
+# docker compose run --rm pipeline dbt show --inline "select * from fct_austin_spend"
+services:
+  pipeline:
+    build: .
+    volumes:
+      # the DuckDB file outlives the container, so a second command can read it
+      - warehouse:/app/warehouse
+
+volumes:
+  warehouse:
