@@ -49,3 +49,153 @@ models:
 
   - name: int_austin__po_lines_clean
     description: Lines with no quarantine reason. Reports read from here.
+
+  - name: int_austin__po_line_attributes
+    description: >
+      One row per clean line with the product type and attributes read from its text. Rules
+      run on the description first and on the commodity name (item level only) second; the
+      type falls back to the nigp_product_type seed, then to `other`. Each attribute is kept
+      only for the types it describes. Accuracy on the labelled lines is in eval_rule_accuracy.
+    columns:
+      - name: line_id
+        data_tests: [unique, not_null]
+      - name: product_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [transformer, wire_cable, breaker_panel, switchgear, meter, lighting,
+                         fuse, connector_fitting, motor_generator, tool, service, other]
+      - name: product_type_source
+        description: >
+          description = read from the line's text; commodity_item = from an item-level commodity
+          name; commodity_class = from the class-item seed; none = nothing named a product.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [description, commodity_item, commodity_class, none]
+      - name: spec_number
+        description: The city specification, such as E-1579. Transformers and switchgear only.
+      - name: kva
+        description: Rated kVA. Transformers only.
+      - name: phase
+        description: 1 or 3.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 3]
+      - name: mount
+        description: pole, pad or network. Transformers and switchgear only.
+      - name: voltage
+        description: >
+          Low-side or rated voltage in volts: a pair such as 120/240 or 480Y/277 when the text
+          has one, else the first voltage, with kV turned into volts.
+      - name: wire_size
+        description: Such as "12 AWG", "4/0 AWG" or "500 kcmil". Wire and cable only.
+      - name: conductor
+        description: copper or aluminum. Wire and cable only.
+      - name: insulation
+        description: Insulation or cord type as written, such as THHN or SOOW. Wire and cable only.
+      - name: amps
+        description: Rated amps. Blank when the text gives a range ("15 TO 60 AMP").
+      - name: poles
+        description: Breakers only; blank for panelboards and load centers.
+      - name: part_number
+        description: The value after a tag such as "Part #", "P/N" or "Catalog #", as written.
+      - name: part_number_key
+        description: >
+          The part number with letters and digits only, for matching. Blank when that leaves
+          three characters or fewer.
+
+unit_tests:
+  - name: test_product_type_comes_from_the_first_text_that_names_one
+    model: int_austin__po_line_attributes
+    given:
+      - input: ref('int_austin__po_lines_clean')
+        rows:
+          - {line_id: t1, commodity_code: "28586", commodity_description: "Transformers, Power Distribution", item_description: "TRANSFORMER, DISTRIBUTION, SINGLE PHASE, POLE MOUNT, 25KVA, 120/240 VOLT, WITH TANK MOUNTED ARRESTER"}
+          - {line_id: t2, commodity_code: "28550125004", commodity_description: "LAMP FROSTED A19 75W", item_description: "RC LN___ QTY DEL___ P/F___"}
+          - {line_id: t3, commodity_code: "28561", commodity_description: "Meters, Indicating and Recording of Power Consumpt", item_description: null}
+          - {line_id: t4, commodity_code: "28512", commodity_description: "ELECTRICAL EQUIPMENT AND SUPPLIES (EXCEPT CABLE AND WIRE)", item_description: "ELECTRICAL EQUIPMENT AND SUPPLIES (EXCEPT CABLE AND WIRE)"}
+          - {line_id: t5, commodity_code: "2859528", commodity_description: "CONNECTORS, CABLE, CRIMP TYPE", item_description: "Proto 1/2 in drive ratchet"}
+          - {line_id: t6, commodity_code: "28595", commodity_description: "Wiring Devices", item_description: "CORD, EXTENSION, 50 FT, WITH MOULDED PLUG"}
+          - {line_id: t7, commodity_code: "28537", commodity_description: "Generators, Portable", item_description: "Annual service agreement for the standby generator"}
+      - input: ref('nigp_product_type')
+        rows:
+          - {class_item: "28561", product_type: meter}
+          - {class_item: "28586", product_type: transformer}
+          - {class_item: "28550", product_type: lighting}
+          - {class_item: "28537", product_type: motor_generator}
+    expect:
+      rows:
+        - {line_id: t1, product_type: transformer, product_type_source: description}
+        - {line_id: t2, product_type: lighting, product_type_source: commodity_item}
+        - {line_id: t3, product_type: meter, product_type_source: commodity_class}
+        - {line_id: t4, product_type: other, product_type_source: none}
+        - {line_id: t5, product_type: tool, product_type_source: description}
+        - {line_id: t6, product_type: wire_cable, product_type_source: description}
+        - {line_id: t7, product_type: service, product_type_source: description}
+
+  - name: test_transformer_attributes
+    model: int_austin__po_line_attributes
+    given:
+      - input: ref('int_austin__po_lines_clean')
+        rows:
+          - {line_id: a1, commodity_code: "28586", commodity_description: "Transformers", item_description: "TRANSFORMER, PAD-MOUNTED, 3 PHASE, 208Y/120V, 4W, 300 KVA, 12.47KV, PER SPECIFICATION E-0649"}
+          - {line_id: a2, commodity_code: "28586", commodity_description: "Transformers", item_description: "TRANSFORMER, DISTRIBUTION, SINGLE PHASE, POLE MOUNT, 25KVA, 277/480  VOLT, SPEC 1579 DATED 3-9-09"}
+          - {line_id: a3, commodity_code: "28596", commodity_description: "UNINTERRUPTIBLE POWER SUPPLIES", item_description: "UPS SYSTEM, 10 KVA, 208V, POLE MOUNT KIT"}
+      - input: ref('nigp_product_type')
+        rows:
+          - {class_item: "28586", product_type: transformer}
+    expect:
+      rows:
+        - {line_id: a1, product_type: transformer, kva: 300, phase: 3, mount: pad, voltage: "208Y/120", spec_number: E-0649}
+        - {line_id: a2, product_type: transformer, kva: 25, phase: 1, mount: pole, voltage: "277/480", spec_number: E-1579}
+        # kVA and mount belong to transformers; the voltage is kept for any type
+        - {line_id: a3, product_type: other, kva: null, phase: null, mount: null, voltage: "208", spec_number: null}
+
+  - name: test_wire_attributes
+    model: int_austin__po_line_attributes
+    given:
+      - input: ref('int_austin__po_lines_clean')
+        rows:
+          - {line_id: w1, commodity_code: "28024", commodity_description: "Building Cables", item_description: "WIRE, XHHW-2, 500 MCM, COPPER, 600V"}
+          - {line_id: w2, commodity_code: "28024", commodity_description: "Building Cables", item_description: "THHN #12 STRANDED CU"}
+          - {line_id: w3, commodity_code: "28080", commodity_description: "Underground Cables", item_description: "CABLE, 15KV, 1/0 AL, EPR INSULATED"}
+          - {line_id: w4, commodity_code: "28008", commodity_description: "Portable Cables", item_description: "12/3 SOOW PORTABLE CORD"}
+          - {line_id: w5, commodity_code: "28519", commodity_description: "Conduit and Fittings, Plastic/Pvc", item_description: "CONDUIT, PVC, SCH 40, #2 TRADE SIZE, COPPER BONDING"}
+      - input: ref('nigp_product_type')
+        rows:
+          - {class_item: "28024", product_type: wire_cable}
+    expect:
+      rows:
+        - {line_id: w1, product_type: wire_cable, wire_size: 500 kcmil, conductor: copper, insulation: XHHW-2, voltage: "600"}
+        - {line_id: w2, product_type: wire_cable, wire_size: 12 AWG, conductor: copper, insulation: THHN, voltage: null}
+        - {line_id: w3, product_type: wire_cable, wire_size: 1/0 AWG, conductor: aluminum, insulation: EPR, voltage: "15000"}
+        - {line_id: w4, product_type: wire_cable, wire_size: 12 AWG, conductor: null, insulation: SOOW, voltage: null}
+        # wire attributes belong to wire and cable only
+        - {line_id: w5, product_type: connector_fitting, wire_size: null, conductor: null, insulation: null, voltage: null}
+
+  - name: test_breaker_attributes
+    model: int_austin__po_line_attributes
+    given:
+      - input: ref('int_austin__po_lines_clean')
+        rows:
+          - {line_id: b1, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "CIRCUIT BREAKER, 3-POLE, 100 AMP, 480V"}
+          - {line_id: b2, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "BRANCH BREAKER, 1 POLE, 15 TO 30 AMP, FOR 225 AMP PANELBOARDS"}
+          - {line_id: b3, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "PANELBOARD, 3 PHASE, 400 AMP MAIN, 42 SINGLE POLE SPACES"}
+          - {line_id: b4, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "Part # QO-120 plug-on breaker, 20A"}
+          - {line_id: b5, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "Part Number 900 111 breaker position sensor"}
+          - {line_id: b6, commodity_code: "28512", commodity_description: "Electrical Equipment", item_description: "QTY (2) - PN: 324 - 1-1/4 IN PLASTIC BUSHING"}
+      - input: ref('nigp_product_type')
+        rows: []
+    expect:
+      rows:
+        - {line_id: b1, product_type: breaker_panel, poles: 3, amps: 100, phase: null, voltage: "480", part_number_key: null}
+        # a range is not a rating; the breaker is named before the panelboard, so poles stay
+        - {line_id: b2, product_type: breaker_panel, poles: 1, amps: null, phase: null, voltage: null, part_number_key: null}
+        - {line_id: b3, product_type: breaker_panel, poles: null, amps: 400, phase: 3, voltage: null, part_number_key: null}
+        - {line_id: b4, product_type: breaker_panel, poles: null, amps: 20, phase: null, voltage: null, part_number_key: QO120}
+        # a part number with a space keeps both groups; one of 3 characters is too short to trust
+        - {line_id: b5, product_type: breaker_panel, poles: null, amps: null, phase: null, voltage: null, part_number_key: "900111"}
+        - {line_id: b6, product_type: connector_fitting, poles: null, amps: null, phase: null, voltage: null, part_number_key: null}

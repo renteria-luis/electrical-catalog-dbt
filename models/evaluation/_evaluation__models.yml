@@ -1,0 +1,37 @@
+version: 2
+
+models:
+  - name: eval_label_comparison
+    description: >
+      Each labelled line next to what the rules read, one row per line and field. Product type
+      is compared on the main sample only. Needs the full Austin data (tag full_data).
+    columns:
+      - name: sample
+        description: main (100 lines across all classes) or wire_breakers (50 wire and breaker lines).
+        data_tests: [not_null]
+      - name: field
+        data_tests: [not_null]
+      - name: line_found
+        description: False when a labelled line is no longer in the data, for example after the city edits it.
+      - name: outcome
+        description: >
+          correct, wrong (both filled, different), missed (labelled, rule blank), extra (rule
+          filled, label blank) or both_blank.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [correct, wrong, missed, extra, both_blank]
+
+  - name: eval_rule_accuracy
+    description: >
+      Precision and recall of each attribute rule, and of each product type, on the labelled
+      lines. A wrong value counts as a false positive and a false negative.
+    columns:
+      - name: field
+        data_tests: [not_null]
+      - name: product_type
+        description: Filled on product type rows, one per type; blank on attribute rows.
+      - name: precision
+        description: True positives over everything the rule gave.
+      - name: recall
+        description: True positives over everything in the labels.
