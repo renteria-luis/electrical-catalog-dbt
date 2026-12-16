@@ -114,6 +114,14 @@ Choices made while building this, with the reason for each. New ones go at the b
 
 **Measured** (2026-12-16). 57 of 798 Austin products (7%) match an item in the Graybar price list, covering 65 purchase lines: 47 of 641 part-number products and 10 of 157 attribute products. Of the part-number misses, 591 numbers are not in the list. Graybar's prices are from its 2019 contract and are never compared with what Austin paid.
 
+## Metrics
+
+**Every number on the dashboard has a written definition** (2026-12-16). `docs/metrics.md` gives each metric its definition, grain, what is in and out, edge cases, checks and open questions. Where a question is still open, the current choice is written next to it: calendar years, spend counted at the award, blanket lines at the total the city recorded.
+
+**The dashboard is a dbt exposure** (2026-12-16). `models/exposures.yml` lists the tables and sources the page reads, so the lineage graph in the dbt docs shows what a change to a model would reach.
+
+**ARR, NRR and product usage are written as specs, with no numbers** (2026-12-16). Public procurement data has no subscriptions, and made-up revenue data would prove nothing. The spec lists the definitions, edge cases and checks to settle before building those tables.
+
 ## Dashboard
 
 **A plain static page instead of a BI tool** (2026-12-10). The plan was an Evidence site, but Evidence now runs as a hosted service with a login. The dashboard is one HTML page built by a short Python script from the dbt tables, with charts drawn by Vega-Lite. GitHub Pages hosts it free, and it's rebuilt from the city's API on every push and every Monday.

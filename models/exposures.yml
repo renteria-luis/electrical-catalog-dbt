@@ -1,0 +1,24 @@
+version: 2
+
+exposures:
+  - name: spend_dashboard
+    label: Spend and data checks
+    type: dashboard
+    maturity: medium
+    url: https://renteria-luis.github.io/electrical-catalog-dbt/
+    description: >
+      One static page, built by src/catalog_ingest/dashboard.py and published by the pages
+      workflow on every push to main and every Monday. Spend by year, vendor and vendor type,
+      held-back lines by reason, the check against the city's own totals, and the Graybar parse.
+      The metric definitions are in docs/metrics.md.
+    depends_on:
+      - ref('fct_austin_spend')
+      - ref('austin_po_lines_quarantine')
+      - ref('stg_austin__po_lines')
+      - ref('stg_austin__control_totals')
+      - ref('int_austin__po_lines_parsed')
+      - ref('fct_catalog_price')
+      - source('graybar', 'parse_log')
+      - source('graybar', 'price_list_rejects')
+    owner:
+      name: Luis Renteria
