@@ -28,8 +28,8 @@ Started in December 2026.
 
 - The Austin data is cleaned and checked: 19,476 lines go into the spend table, 3 exact duplicates are held back with a reason, and the result matches the city's own totals to the cent for every vendor and year.
 - The Graybar price list is read in full: 17,293 of its 17,302 lines go into a shared catalog price table, and 9 are held back, each with the check it failed.
-- Products are resolved inside the Austin data: 11,395 of the 19,476 lines map to one of 800 products, by part number or by attributes read from the text (a 25 kVA, single-phase, pole-mount transformer to spec E-1579, for example). The same product's price is compared across vendors and over time.
-- Matching Austin products to the Graybar catalog comes next.
+- Products are resolved inside the Austin data: 11,393 of the 19,476 lines map to one of 798 products, by part number or by attributes read from the text (a 25 kVA, single-phase, pole-mount transformer to spec E-1579, for example). The same product's price is compared across vendors and over time.
+- 57 of those products match an item in the Graybar price list. All 47 matched by part number were the same item when checked by hand, and 8 of the 10 breakers matched by rating could stand in for what Austin bought. Most of the lines that don't match (10,749 of 11,328) are transformers and wire, and Graybar's contract list has no building wire and no utility transformers.
 
 **[See the dashboard](https://renteria-luis.github.io/electrical-catalog-dbt/)**: spend by year and by vendor, plus the data checks for both sources. It's rebuilt from the live data every week.
 

@@ -94,7 +94,25 @@ Choices made while building this, with the reason for each. New ones go at the b
 
 **The marts that feed reports have enforced contracts** (2026-12-15). `dim_product`, `fct_purchase_line`, `fct_product_vendor_price` and `fct_product_price_change` declare every column and type. If a change to the SQL turns a price into text or drops a column, the build fails before a dashboard reads the table.
 
-**Measured** (2026-12-15). 11,395 of the 19,476 clean lines (59%) resolve to one of 800 products: 10,564 by attributes and 831 by part number. The 105 transformer products resolved by attributes cover 10,449 lines. 74 products were sold by more than one vendor group. Of the 1,085 vendor-year prices for products sold by two or more vendors in a year, 956 are within 10% of the cheapest.
+**Measured** (2026-12-16). 11,393 of the 19,476 clean lines (58%) resolve to one of 798 products: 10,562 by attributes and 831 by part number. The 105 transformer products resolved by attributes cover 10,449 lines. 74 products were sold by more than one vendor group. Of the 1,085 vendor-year prices for products sold by two or more vendors in a year, 956 are within 10% of the cheapest.
+
+**A range written with the unit twice is still a range** (2026-12-16). "15 AMP TO 60 AMP" read as 15 A, because the range check only knew "15 TO 60 AMP". Found while matching breakers to the catalog; two breaker products lost their amps and now count as missing attributes. A unit test covers it.
+
+## Matching to the Graybar catalog
+
+**Part-number products match on the part number; attribute products on their attributes** (2026-12-16). `fct_product_catalog_match` has one row per Austin product. A product with a part number matches a Graybar item whose manufacturer part number is the same once both are reduced to letters and digits. A product identified by attributes matches breakers on amps, poles and voltage (when both sides state it), and transformers on kVA, phase and mount. A part-number product never falls back to attributes: the number names one maker's item, and another maker's breaker with the same rating is a substitute, not a match. Every product without a match keeps a reason.
+
+**A part number made only of digits needs the maker named** (2026-12-16). Graybar's own list has numbers like 660 and 610 under three or four makers. Two Austin numbers, 5462 (S&C switchgear slugs) and 53410 (a weatherproof box), matched a Leviton receptacle and a Klein auger bit. A digits-only number now matches only when the Austin text names the catalog item's maker, as a whole word and in any of the spellings in `seeds/manufacturer_aliases.csv` (Austin writes "CROUSE" or "CROUSE HINDS", never "EATON CROUSE-HINDS"). A number two makers share needs one of them named (LB37 is both a Crouse-Hinds and a Thomas & Betts conduit body), and two items of one maker that read the same without punctuation (FNM-1/2 and FNM-12) are not matched.
+
+**Graybar's breaker poles come from the Square D catalog number** (2026-12-16). The price list never prints the poles. Square D puts them right after the series letters: QO120 is one pole and 20 A, EDB34080 three poles, 480 V and 80 A. Tandem, main and DIN-rail breakers follow other schemes, so their poles stay blank and they never match.
+
+**Only breakers and dry-type transformers are compared by attributes** (2026-12-16). The Graybar contract list has no building wire and no utility transformers; its transformers are dry-type units of 7.5 kVA or less, and Austin's are pole, pad and network units of 10 kVA and up. Wire products get `type_not_in_catalog` and transformers `no_item_with_same_attributes`.
+
+**When several catalog items fit, the cheapest is kept** (2026-12-16). Fifteen breakers in the list are rated 20 A with one pole. The match keeps the cheapest, so it is the same item on every run, and `candidate_count` says how many fit.
+
+**Every match was checked by hand before any rate was reported** (2026-12-16). `labels/catalog_match_review.csv` holds a verdict for each match: same_item, comparable (same rating, could stand in, no other maker named) or different. The first run made 62 matches. Two digits-only part numbers were different items, and three part-number breakers that fell back to attributes got another maker's breaker; the two rules above came from those five. Of the 57 matches left, all 47 part-number matches are the same item, and 8 of the 10 attribute matches are comparable. The other two name a QO bolt-on and a GE bolt-in breaker, which a Homeline or QO breaker would not replace. The same person reviewed the matches and changed the rules, so these numbers are an upper bound. `warn_catalog_matches_not_reviewed` lists any new match nobody has checked.
+
+**Measured** (2026-12-16). 57 of 798 Austin products (7%) match an item in the Graybar price list, covering 65 purchase lines: 47 of 641 part-number products and 10 of 157 attribute products. Of the part-number misses, 591 numbers are not in the list. Graybar's prices are from its 2019 contract and are never compared with what Austin paid.
 
 ## Dashboard
 

@@ -229,6 +229,7 @@ unit_tests:
           - {line_id: b3, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "PANELBOARD, 3 PHASE, 400 AMP MAIN, 42 SINGLE POLE SPACES"}
           - {line_id: b4, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "Part # QO-120 plug-on breaker, 20A"}
           - {line_id: b5, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "Part Number 900 111 breaker position sensor"}
+          - {line_id: b8, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "BREAKER CIRCUIT, 240V, DC, 2-POLE, 15 AMP TO 60 AMP."}
           - {line_id: b7, commodity_code: "28514", commodity_description: "Circuit Breakers", item_description: "(1) Breaker Control Panel per drawing (1) Fuse Block, 2 Pole, 30Amp"}
           - {line_id: b6, commodity_code: "28512", commodity_description: "Electrical Equipment", item_description: "QTY (2) - PN: 324 - 1-1/4 IN PLASTIC BUSHING"}
       - input: ref('nigp_product_type')
@@ -242,6 +243,8 @@ unit_tests:
         - {line_id: b4, product_type: breaker_panel, poles: null, amps: 20, phase: null, voltage: null, part_number_key: QO120, is_several_items: false}
         # a part number with a space keeps both groups; one of 3 characters is too short to trust
         - {line_id: b5, product_type: breaker_panel, poles: null, amps: null, phase: null, voltage: null, part_number_key: "900111", is_several_items: false}
+        # a range written with the unit on both ends is still a range
+        - {line_id: b8, product_type: breaker_panel, poles: 2, amps: null, phase: null, voltage: "240", part_number_key: null, is_several_items: false}
         # several items on one line are flagged, so no product key is built from them
         - {line_id: b7, product_type: breaker_panel, poles: 2, amps: 30, phase: null, voltage: null, part_number_key: null, is_several_items: true}
         - {line_id: b6, product_type: connector_fitting, poles: null, amps: null, phase: null, voltage: null, part_number_key: null, is_several_items: false}

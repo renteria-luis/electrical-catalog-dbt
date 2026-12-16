@@ -127,3 +127,51 @@ seeds:
           - accepted_values:
               arguments:
                 values: *product_types
+
+  - name: catalog_match_review
+    description: >
+      Every Austin-to-Graybar match checked by hand: same_item (the same maker and part),
+      comparable (same rating, could stand in, no other maker named) or different. Rows for
+      matches the rules no longer make are kept, with the change they led to. Lives in labels/.
+    config:
+      column_types:
+        product_key: varchar
+        catalog_part_number: varchar
+        match_method: varchar
+        verdict: varchar
+        note: varchar
+    data_tests:
+      - unique:
+          column_name: "product_key || '|' || catalog_part_number"
+    columns:
+      - name: match_method
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [part_number, attributes]
+      - name: verdict
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [same_item, comparable, different]
+
+  - name: manufacturer_aliases
+    description: >
+      Other ways a purchase line writes a brand from manufacturer_names ("CROUSE" for Eaton
+      Crouse-Hinds, "T&B" for Thomas & Betts). The brand name itself always counts and is not
+      listed. Used to check whether an Austin line names a catalog item's maker.
+    config:
+      column_types:
+        manufacturer: varchar
+        alias: varchar
+    columns:
+      - name: alias
+        data_tests: [unique, not_null]
+      - name: manufacturer
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('manufacturer_names')
+                field: manufacturer

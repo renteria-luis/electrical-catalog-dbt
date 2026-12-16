@@ -1,0 +1,63 @@
+product_key,catalog_part_number,match_method,verdict,note
+pn|2110S,2110-S,part_number,same_item,#1 stainless hanger with bolt
+pn|270SA,270 SA,part_number,same_item,3/4 in aluminum Form 7 conduit body cover
+pn|370SA,370 SA,part_number,same_item,1 in aluminum Form 7 cover
+pn|470SA,470 SA,part_number,same_item,1-1/4 in aluminum Form 7 cover
+pn|5266N,5266-N,part_number,same_item,15 A 125 V straight-blade plug
+pn|670SA,670 SA,part_number,same_item,2 in aluminum Form 7 cover
+pn|677AL,677AL,part_number,same_item,1 in aluminum Erickson coupling
+pn|702114SS,702 1 1/4 SS,part_number,same_item,1-1/4 in stainless rigid conduit strap
+pn|A10038SS,A100 3/8SS,part_number,same_item,3/8 in stainless spring nut
+pn|A12106CHNFSS,A12106CHNFSS,part_number,same_item,12x10x6 NEMA 4X stainless enclosure
+pn|A12P10,A12P10,part_number,same_item,back panel for a 12x10 enclosure
+pn|A606CHNFSS,A606CHNFSS,part_number,same_item,6x6x4 NEMA 4X enclosure with hinged cover
+pn|AB201EG,AB201 EG,part_number,same_item,2-hole 90 degree strut fitting
+pn|AB219,AB219,part_number,same_item,3-hole flat strut plate
+pn|AB220,AB220,part_number,same_item,4-hole flat strut plate
+pn|B1400HS10EG,B1400HS 10EG,part_number,same_item,14 ga half-slot strut channel
+pn|CR20W,CR20-W,part_number,same_item,"20 A duplex receptacle, white (Austin's type rule calls it wire)"
+pn|CS120W,CS120W,part_number,same_item,"20 A single-pole switch, white"
+pn|CS320W,CS320W,part_number,same_item,"20 A three-way switch, white"
+pn|DAH4001B,DAH4001B,part_number,same_item,400 W enclosure heater; both name Hoffman (Austin's type rule calls it a breaker)
+pn|DS23,DS23,part_number,same_item,1-gang duplex surface cover
+pn|DS23GFI,DS23 GFI,part_number,same_item,1-gang GFCI surface cover
+pn|FD2SA,FD2 SA,part_number,same_item,3/4 in aluminum FD device box
+pn|FDC2SA,FDC2 SA,part_number,same_item,3/4 in aluminum FDC device box
+pn|GASK572,GASK572,part_number,same_item,3/4 in Form 7 gasket
+pn|GASK573,GASK573,part_number,same_item,1 in Form 7 gasket
+pn|GASK574,GASK574,part_number,same_item,1-1/4 in Form 7 gasket
+pn|GASK576,GASK576,part_number,same_item,2 in Form 7 gasket
+pn|LB27SA,LB27 SA,part_number,same_item,3/4 in aluminum LB conduit body
+pn|LB37SA,LB37 SA,part_number,same_item,1 in aluminum LB conduit body
+pn|LB47SA,LB47 SA,part_number,same_item,1-1/4 in aluminum LB conduit body
+pn|LPNRK10SP,LPN-RK-10SP,part_number,same_item,10 A dual-element fuse; both name Bussmann
+pn|NMLT125,NMLT125,part_number,same_item,1-1/4 in straight liquid-tight connector
+pn|NMLT75,NMLT75,part_number,same_item,3/4 in straight liquid-tight connector
+pn|NMLT90125,NMLT90125,part_number,same_item,1-1/4 in 90 degree liquid-tight connector
+pn|PLG3SA,PLG3 SA,part_number,same_item,1 in aluminum recessed plug
+pn|PLG5SA,PLG5 SA,part_number,same_item,1-1/2 in aluminum recessed plug
+pn|RE21SA,RE21 SA,part_number,same_item,3/4 x 1/2 in reducing bushing
+pn|S232,S232,part_number,same_item,2-gang duplex surface cover
+pn|S232GFI,S232 GFI,part_number,same_item,2-gang GFCI cover
+pn|STAG2,STAG 2,part_number,same_item,3/4 in aluminum grounding hub
+pn|STAG3,STAG 3,part_number,same_item,1 in aluminum grounding hub
+pn|STAG5,STAG 5,part_number,same_item,1-1/2 in aluminum grounding hub
+pn|STG3,STG 3,part_number,same_item,1 in grounding conduit hub
+pn|T37SA,T37 SA,part_number,same_item,1 in aluminum T conduit body
+pn|TP604,TP604,part_number,same_item,handy box with 1/2 in knockouts
+pn|WP1010MXD,WP1010MXD,part_number,same_item,1-gang weatherproof receptacle cover
+pn|53410,53410,part_number,different,Austin: weatherproof box; catalog: a Klein auger bit. Digits-only numbers now need the maker named
+pn|5462,5462,part_number,different,Austin: S&C switchgear slugs; catalog: a Leviton receptacle. Digits-only numbers now need the maker named
+pn|71830400,HOM120,attributes,different,Austin names a GE THQP breaker by catalog number. Part-number products no longer fall back to attributes
+pn|78364326353,HOM220,attributes,different,Austin asks for a bolt-on breaker by catalog number; HOM is plug-on. Part-number products no longer fall back
+pn|BAB3030H,QO330,attributes,different,BAB3030H is an Eaton breaker. Part-number products no longer fall back to attributes
+breaker_panel|100|2|,HOM2100,attributes,comparable,generic 2-pole 100 A breaker; no maker or panel named
+breaker_panel|20|1|,HOM120,attributes,comparable,generic 1-pole 20 A breaker; no maker or panel named
+breaker_panel|20|1|120/240,HOM120,attributes,different,Austin names a QO bolt-on breaker (QOB120); Homeline does not fit a QO panel
+breaker_panel|20|2|,HOM220,attributes,comparable,generic 2-pole 20 A breaker
+breaker_panel|30|1|,HOM130,attributes,comparable,generic 1-pole 30 A breaker
+breaker_panel|30|2|,HOM230,attributes,comparable,generic 2-pole 30 A breaker
+breaker_panel|30|3|,QO330,attributes,different,Austin names a GE THHQB bolt-in breaker; a Square D QO does not fit that panel
+breaker_panel|50|2|,HOM250,attributes,comparable,generic 2-pole 50 A breaker
+breaker_panel|80|2|,QO280,attributes,comparable,generic 2-pole 80 A breaker
+breaker_panel|90|3|,QO390,attributes,comparable,generic 3-pole 90 A breaker
