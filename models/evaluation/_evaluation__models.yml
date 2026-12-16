@@ -35,3 +35,13 @@ models:
         description: True positives over everything the rule gave.
       - name: recall
         description: True positives over everything in the labels.
+
+  - name: eval_catalog_match_review
+    description: >
+      Catalog matches per method, how many were checked by hand and how many were right
+      (labels/catalog_match_review.csv). Needs the Graybar price list (tag full_data).
+    columns:
+      - name: match_method
+        data_tests: [unique, not_null]
+      - name: precision
+        description: Right over reviewed; same_item or comparable counts as right.

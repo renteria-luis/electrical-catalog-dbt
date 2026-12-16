@@ -124,8 +124,8 @@ readings as (
         ) as insulation,
 
         case
-            -- "15 TO 60 AMP" is a range, not a rating
-            when regexp_matches(text, '\d\s*(?:TO|-)\s*\d+\s*AMP') then null
+            -- "15 TO 60 AMP" and "15 AMP TO 60 AMP" are ranges, not ratings
+            when regexp_matches(text, '\d\s*(?:AMPS?\s*)?(?:TO|-)\s*\d+\s*AMP') then null
             else try_cast(replace(nullif(regexp_extract(text, '\b(\d{1,4}(?:,\d{3})?)\s*-?\s*(?:AMPS?|AMPERES?|A)\b', 1), ''), ',', '') as integer)
         end as amps,
         case

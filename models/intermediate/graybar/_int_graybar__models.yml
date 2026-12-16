@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_graybar__item_attributes
+    description: >
+      One row per Graybar price-list item, with the type and attributes used to compare it with
+      Austin products. Only breakers and dry-type transformers get a type. Breaker poles come from
+      the Square D catalog number, because the descriptions never state them.
+    columns:
+      - name: catalog_price_id
+        data_tests: [unique, not_null]
+      - name: product_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [breaker_panel, transformer]
+      - name: poles
+        description: >
+          Read from the series letters of Square D numbers (QO120 is 1 pole), which the list
+          also prints under Schneider Electric; blank for other series.
+      - name: mount
+        description: dry for dry-type transformers.
