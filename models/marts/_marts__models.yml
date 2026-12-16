@@ -87,3 +87,260 @@ models:
       - name: price_list_date
         description: The date the list took effect; prices hold for that date only.
         data_tests: [not_null]
+
+  - name: dim_product
+    description: >
+      One row per product resolved from the purchase lines. The grain is the product key: a
+      part number ("pn|3BR1224L125"), or a type plus the attributes that define it
+      ("transformer|E-1579|25.00|1|pole|120/240|"). Transformers are keyed on spec, kVA,
+      phase, mount, low-side voltage and condition; wire on size, conductor and insulation;
+      breakers on amps, poles and voltage. The two paths are never merged.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: product_id
+        description: Hash of the product key.
+        data_type: varchar
+        constraints: [{type: not_null}, {type: primary_key}]
+        data_tests: [unique, not_null]
+      - name: product_key
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: identity_path
+        description: part_number or attributes.
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [part_number, attributes]
+      - name: product_type
+        description: The most common type across the product's lines.
+        data_type: varchar
+      - name: part_number
+        description: As written on the most lines. Part-number products only.
+        data_type: varchar
+      - name: spec_number
+        data_type: varchar
+      - name: kva
+        data_type: decimal(10,2)
+      - name: phase
+        data_type: integer
+      - name: mount
+        data_type: varchar
+      - name: item_condition
+        description: used or refurbished; blank for new or unstated.
+        data_type: varchar
+      - name: voltage
+        data_type: varchar
+      - name: wire_size
+        data_type: varchar
+      - name: conductor
+        data_type: varchar
+      - name: insulation
+        data_type: varchar
+      - name: amps
+        data_type: integer
+      - name: poles
+        data_type: integer
+      - name: line_count
+        description: Clean purchase lines resolved to this product.
+        data_type: integer
+      - name: vendor_count
+        description: Vendor groups that sold it.
+        data_type: integer
+      - name: first_award_date
+        data_type: date
+      - name: last_award_date
+        data_type: date
+
+  - name: fct_purchase_line
+    description: >
+      One row per clean purchase line, with its product when one was resolved, and its price
+      per base unit (each or foot) from the uom_map seed. Lines with no product keep the reason.
+      Blanket lines read from the text have no unit code, so no base price.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: line_id
+        data_type: varchar
+        constraints: [{type: not_null}, {type: primary_key}]
+        data_tests: [unique, not_null]
+      - name: product_id
+        data_type: varchar
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: identity_path
+        data_type: varchar
+      - name: unresolved_reason
+        description: >
+          several_items = the line lists several items; no_rules_for_type = no identity rules
+          for this type (lighting, meters, services, other...); missing_attributes = a
+          transformer, wire or breaker whose text lacks a key attribute.
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [several_items, no_rules_for_type, missing_attributes]
+      - name: product_type
+        data_type: varchar
+        data_tests: [not_null]
+      - name: award_date
+        data_type: date
+        data_tests: [not_null]
+      - name: award_year
+        data_type: integer
+      - name: purchase_order
+        data_type: varchar
+      - name: vendor_code
+        data_type: varchar
+        data_tests: [not_null]
+      - name: vendor_group_code
+        data_type: varchar
+        data_tests: [not_null]
+      - name: commodity_code
+        data_type: varchar
+      - name: quantity_source
+        data_type: varchar
+      - name: quantity
+        data_type: decimal(18,4)
+      - name: unit_code
+        data_type: varchar
+      - name: base_unit
+        description: each, foot, pack and so on, from uom_map.
+        data_type: varchar
+      - name: base_quantity
+        description: Quantity in base units (1 MFT = 1,000 feet).
+        data_type: decimal(18,4)
+      - name: unit_price
+        data_type: decimal(18,6)
+      - name: base_unit_price
+        description: Price per base unit (a price per MFT divided by 1,000, per C divided by 100).
+        data_type: decimal(18,6)
+      - name: line_total
+        data_type: decimal(18,2)
+        data_tests: [not_null]
+      - name: is_possible_duplicate
+        data_type: boolean
+
+  - name: fct_product_vendor_price
+    description: >
+      What each vendor group charged for the same product in the same year, per base unit:
+      one row per product, award year, base unit and vendor group. price_vs_lowest compares
+      each vendor with the cheapest that year. Lines with no base price are left out.
+    config:
+      contract:
+        enforced: true
+    data_tests:
+      - unique:
+          column_name: "product_id || '|' || award_year || '|' || base_unit || '|' || vendor_group_code"
+    columns:
+      - name: product_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_id
+      - name: award_year
+        data_type: integer
+        constraints: [{type: not_null}]
+      - name: base_unit
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: vendor_group_code
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: vendor_group_name
+        data_type: varchar
+      - name: line_count
+        data_type: integer
+      - name: base_quantity
+        data_type: decimal(18,4)
+      - name: spend
+        data_type: decimal(18,2)
+      - name: avg_base_unit_price
+        description: Spend over base quantity, so large orders weigh more than small ones.
+        data_type: decimal(18,6)
+      - name: vendor_count
+        description: Vendor groups that sold the product that year, in that base unit.
+        data_type: integer
+      - name: lowest_avg_base_unit_price
+        data_type: decimal(18,6)
+      - name: price_vs_lowest
+        description: 1.0 for the cheapest vendor; 1.25 means 25% above it.
+        data_type: decimal(10,4)
+      - name: price_rank
+        description: 1 for the cheapest vendor that year.
+        data_type: integer
+
+  - name: fct_product_price_change
+    description: >
+      Each priced purchase of a resolved product next to the purchase before it (LAG over the
+      product's purchases in the same base unit, by award date), with the change in price per
+      base unit. Many neighbours share a date and a purchase order; filter on
+      days_since_previous > 0 for changes over time.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: line_id
+        data_type: varchar
+        constraints: [{type: not_null}, {type: primary_key}]
+        data_tests: [unique, not_null]
+      - name: product_id
+        data_type: varchar
+        constraints: [{type: not_null}]
+      - name: base_unit
+        data_type: varchar
+      - name: purchase_number
+        description: 1 for the product's first purchase in this base unit.
+        data_type: integer
+      - name: award_date
+        data_type: date
+      - name: vendor_group_code
+        data_type: varchar
+      - name: base_unit_price
+        data_type: decimal(18,6)
+      - name: previous_award_date
+        data_type: date
+      - name: previous_vendor_group_code
+        data_type: varchar
+      - name: previous_base_unit_price
+        data_type: decimal(18,6)
+      - name: days_since_previous
+        data_type: integer
+      - name: price_change
+        data_type: decimal(18,6)
+      - name: price_change_pct
+        description: 0.25 is 25% above the previous purchase; NULL on the first purchase.
+        data_type: decimal(10,4)
+      - name: vendor_changed
+        description: True when a different vendor group sold the previous purchase.
+        data_type: boolean
+
+unit_tests:
+  - name: test_price_change_looks_one_purchase_back
+    model: fct_product_price_change
+    given:
+      - input: ref('fct_purchase_line')
+        rows:
+          - {line_id: l1, product_id: p1, base_unit: each, award_date: 2020-01-10, vendor_group_code: V1, base_unit_price: 2.00, base_quantity: 10}
+          - {line_id: l2, product_id: p1, base_unit: each, award_date: 2021-03-01, vendor_group_code: V1, base_unit_price: 2.50, base_quantity: 5}
+          - {line_id: l3, product_id: p1, base_unit: each, award_date: 2022-06-15, vendor_group_code: V2, base_unit_price: 2.25, base_quantity: 8}
+          # another product starts its own sequence
+          - {line_id: l4, product_id: p2, base_unit: each, award_date: 2021-01-01, vendor_group_code: V1, base_unit_price: 9.00, base_quantity: 1}
+          # no price, so not a purchase to compare
+          - {line_id: l5, product_id: p1, base_unit: each, award_date: 2021-06-01, vendor_group_code: V3, base_unit_price: null, base_quantity: null}
+    expect:
+      rows:
+        - {line_id: l1, purchase_number: 1, previous_base_unit_price: null, days_since_previous: null, price_change_pct: null, vendor_changed: null}
+        - {line_id: l2, purchase_number: 2, previous_base_unit_price: 2.00, days_since_previous: 416, price_change_pct: 0.25, vendor_changed: false}
+        - {line_id: l3, purchase_number: 3, previous_base_unit_price: 2.50, days_since_previous: 471, price_change_pct: -0.10, vendor_changed: true}
+        - {line_id: l4, purchase_number: 1, previous_base_unit_price: null, days_since_previous: null, price_change_pct: null, vendor_changed: null}

@@ -10,7 +10,16 @@ with lines as (
         -- the class name "(EXCEPT CABLE AND WIRE)" must not read as a cable
         regexp_replace(upper(item_description), 'EXCEPT CABLE AN(D WIRE)?', '', 'g') as item_text,
         regexp_replace(upper(commodity_description), 'EXCEPT CABLE AN(D WIRE)?', '', 'g')
-            as commodity_text
+            as commodity_text,
+        -- "(1) Breaker Control Panel ... (1) Fuse Block" or "2 EA Cable ... 5 EA Capacitor":
+        -- two of the same item marker means the line lists several items
+        coalesce(
+            len(regexp_extract_all(upper(item_description), '\(\d+\)\s*[A-Z]')) >= 2
+            or len(regexp_extract_all(upper(item_description), '\b\d+\s*EA\b')) >= 2
+            or len(regexp_extract_all(upper(item_description), '\bQTY\W*\d')) >= 2
+            or len(regexp_extract_all(item_description, '@\s*\$')) >= 2,
+            false
+        ) as is_several_items
     from {{ ref('int_austin__po_lines_clean') }}
 ),
 
@@ -60,7 +69,8 @@ readings as (
             when regexp_matches(text, '\bPLUGS?\b|ADAPTERS?') then 'connector_fitting'
         end as product_type,
 
-        nullif(regexp_extract(text, '\bSPEC(?:IFICATION)?\.?\s*(?:NO\.?\s*)?(?:E\s*-?\s*)?(\d{4})\b', 1), '')
+        -- "SPEC 1579", "SPECIFICATION E-709" or a bare "E-1579"; E-0649 is the same spec as E-649
+        try_cast(nullif(regexp_extract(text, '(?:\bSPEC(?:S|IFICATION)?\.?\s*(?:NO\.?\s*)?(?:E\s*-?\s*)?|\bE\s*-\s*)(\d{3,4})\b', 1), '') as integer)
             as spec_digits,
         try_cast(nullif(regexp_extract(text, '\b(\d+(?:\.\d+)?)\s*-?\s*KVA\b', 1), '') as decimal(10, 2))
             as kva,
@@ -68,6 +78,13 @@ readings as (
             when regexp_matches(text, 'SINGLE[\s-]*PHASE|\b1[\s-]*(PH|PHASE)\b') then 1
             when regexp_matches(text, 'THREE[\s-]*PHASE|\b3[\s-]*(PH|PHASE)\b') then 3
         end as phase,
+        -- "TRANSFORMER, USED, ..." and "..., REFURBISHED" cost a fraction of a new unit;
+        -- "WILL BE USED AS" is not a condition, so used needs commas around it
+        case
+            when regexp_matches(text, ',\s*USED\s*[,.]') then 'used'
+            -- also typed "REFURB" and "REFUBISHED"
+            when regexp_matches(text, '\bREFU?RB|\bREFUB|RECONDITION') then 'refurbished'
+        end as item_condition,
         case
             when regexp_matches(text, 'POLE[\s-]*MOUNT') then 'pole'
             when regexp_matches(text, 'PAD[\s-]*MOUNT') then 'pad'
@@ -141,6 +158,8 @@ picked as (
         min_by(kva, priority) filter (where kva is not null) as kva,
         min_by(phase, priority) filter (where phase is not null) as phase,
         min_by(mount, priority) filter (where mount is not null) as mount,
+        min_by(item_condition, priority) filter (where item_condition is not null)
+            as item_condition,
         min_by(voltage_pair, priority) filter (where voltage_pair is not null) as voltage_pair,
         min_by(voltage_number, priority) filter (where voltage_number is not null) as voltage_number,
         min_by(voltage_unit, priority) filter (where voltage_number is not null) as voltage_unit,
@@ -157,6 +176,7 @@ picked as (
 typed as (
     select
         lines.line_id,
+        lines.is_several_items,
         coalesce(picked.text_product_type, classes.product_type, 'other') as product_type,
         case
             when picked.product_type_priority = 1 then 'description'
@@ -177,11 +197,13 @@ select
     line_id,
     product_type,
     product_type_source,
-    case when product_type in ('transformer', 'switchgear') then 'E-' || spec_digits end
+    is_several_items,
+    case when product_type in ('transformer', 'switchgear') then 'E-' || cast(spec_digits as varchar) end
         as spec_number,
     case when product_type = 'transformer' then kva end as kva,
     phase,
     case when product_type in ('transformer', 'switchgear') then mount end as mount,
+    case when product_type = 'transformer' then item_condition end as item_condition,
     coalesce(
         replace(regexp_replace(regexp_replace(voltage_pair, '\s+', '', 'g'), '(VOLTS?|VAC|V)$', ''), '-', '/'),
         cast(cast(round(voltage_number * if(voltage_unit = 'KV', 1000, 1)) as integer) as varchar)
