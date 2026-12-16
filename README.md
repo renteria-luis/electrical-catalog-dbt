@@ -26,7 +26,7 @@ Real Austin lines, as published and after cleaning:
 - 11,393 lines (58%) resolve to one of 798 products, by part number or by attributes read from the text. On 150 lines labelled by hand, the rules get the product type right on 89 of 100, and kVA, mount and poles right on every labelled line.
 - The Graybar list is read in full: 17,293 of 17,302 lines kept and 9 held back, each with the check it failed.
 - 57 Austin products match an item in the Graybar list. All 47 matched by part number were the same item when checked by hand, and 8 of the 10 breakers matched by rating could stand in for what Austin bought. Most of the lines that don't match (10,749 of 11,328) are transformers and wire, and Graybar's contract list has no building wire and no utility transformers.
-- 138 dbt data tests, 6 dbt unit tests and 26 pytest tests. GitHub Actions runs pytest and the dbt tests that fit a committed sample of real lines on every pull request and merge to main, and every dbt test on the full data on each merge to main and every Monday.
+- 138 dbt data tests, 6 dbt unit tests and 26 pytest tests. GitHub Actions runs pytest and the dbt tests that fit a committed sample of real lines on every push, and every dbt test on the full data on each merge to main and every Monday.
 
 ## How it's built
 
@@ -48,12 +48,19 @@ flowchart LR
 <details>
 <summary>Run it locally</summary>
 
-You need [uv](https://docs.astral.sh/uv/).
+With [uv](https://docs.astral.sh/uv/):
 
 ```sh
 make setup   # install dependencies and git hooks
 make ingest  # download the Austin data and the Graybar PDF
 make check   # lint, tests and dbt build
+```
+
+Or with Docker, in one command:
+
+```sh
+docker compose run --rm pipeline          # download, load and dbt build
+docker compose run --rm pipeline sample   # the committed sample lines, no download
 ```
 
 </details>

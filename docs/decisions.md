@@ -122,6 +122,16 @@ Choices made while building this, with the reason for each. New ones go at the b
 
 **ARR, NRR and product usage are written as specs, with no numbers** (2026-12-16). Public procurement data has no subscriptions, and made-up revenue data would prove nothing. The spec lists the definitions, edge cases and checks to settle before building those tables.
 
+## Running it
+
+**CI runs on every push** (2026-12-16). It used to run only on pull requests and on main, so a branch pushed without a pull request went untested. Now every push to any branch runs lint, pytest, the dbt build on the sample and the Docker build.
+
+**One Docker command runs the whole pipeline** (2026-12-16). `docker compose run --rm pipeline` downloads both sources, loads them into DuckDB and runs `dbt build`; `pipeline sample` does the same on the committed Austin lines with no download. CI builds the image and runs the sample inside it on every push, so the image can't drift from the code.
+
+**The image installs from the lock file and runs as a normal user** (2026-12-16). `uv sync --locked` fails if `uv.lock` is out of date, so the image gets the exact versions CI tested. Dependencies are installed before the code is copied, so a code change rebuilds in seconds, and uv keeps no download cache in the image.
+
+**The DuckDB file lives in a named volume** (2026-12-16). With a bind mount of `./data`, the container's user (id 1000) would have to write into a folder owned by the CI runner's user (id 1001), and dbt could not create the DuckDB file. A new named volume takes the ownership of the image's folder, and it still outlives the container, so a second command can read the tables.
+
 ## Dashboard
 
 **A plain static page instead of a BI tool** (2026-12-10). The plan was an Evidence site, but Evidence now runs as a hosted service with a login. The dashboard is one HTML page built by a short Python script from the dbt tables, with charts drawn by Vega-Lite. GitHub Pages hosts it free, and it's rebuilt from the city's API on every push and every Monday.

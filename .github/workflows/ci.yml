@@ -1,9 +1,8 @@
 name: ci
 
+# Every push, to any branch; a pull request shows the checks of its latest push
 on:
   push:
-    branches: [main]
-  pull_request:
 
 jobs:
   checks:
@@ -25,3 +24,12 @@ jobs:
         run: uv run python -m catalog_ingest.austin --from-file data/fixtures/austin_po_lines_sample.json
       - name: dbt build
         run: uv run dbt build --exclude tag:full_data
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker compose build
+      - name: Run the pipeline on the sample inside the container
+        run: docker compose run --rm pipeline sample

@@ -24,3 +24,5 @@ labels/               hand-labelled lines and catalog matches used to measure th
 ```
 
 dbt reads `profiles.yml` from the repository root and writes the warehouse to `data/warehouse.duckdb`. Set `DUCKDB_PATH` to put it somewhere else.
+
+`Dockerfile` and `compose.yaml` run the same steps in a container through `scripts/pipeline.sh`: `full` downloads and builds everything, `sample` uses the committed lines, and any other argument runs as a command inside the image.
